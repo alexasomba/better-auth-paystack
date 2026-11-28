@@ -1,0 +1,6 @@
+interface:
+  display_name: "Paystack with Better Auth in Next.js"
+  short_description: "Paystack checkout and webhooks in Next.js App Router"
+  default_prompt: "Use $paystack-nextjs to add Better Auth and Paystack checkout to my Next.js App Router app."
+policy:
+  allow_implicit_invocation: true

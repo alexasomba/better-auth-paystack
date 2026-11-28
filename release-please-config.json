@@ -35,6 +35,14 @@
         },
         {
           "type": "generic",
+          "path": "skills/paystack-nextjs/SKILL.md"
+        },
+        {
+          "type": "generic",
+          "path": "skills/paystack-hono/SKILL.md"
+        },
+        {
+          "type": "generic",
           "path": "skills/paystack-catalog-limits/SKILL.md"
         },
         {
