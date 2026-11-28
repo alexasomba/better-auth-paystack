@@ -5,7 +5,7 @@ description: >-
 license: MIT
 metadata:
   library: better-auth-paystack
-  library_version: "4.0.1" # x-release-please-version
+  library_version: "4.0.2" # x-release-please-version
   purpose: Mount Better Auth and Paystack in a Hono Worker and check payment routes.
 ---
 
