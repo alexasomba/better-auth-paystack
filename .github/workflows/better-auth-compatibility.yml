@@ -1,0 +1,47 @@
+name: Better Auth compatibility
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    name: Better Auth ${{ matrix.better-auth }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        better-auth: ["1.4.22", "1.5.6", "1.6.35", "1.7.7", "1.7.28", "latest"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: voidzero-dev/setup-vp@v1.22.0
+        with:
+          node-version: 22.23.5
+      - name: Select Better Auth version
+        env:
+          BETTER_AUTH_VERSION: ${{ matrix.better-auth }}
+        run: |
+          export BETTER_AUTH_VERSION="$(npm view "better-auth@$BETTER_AUTH_VERSION" version)"
+          node --input-type=module <<'JS'
+          import { readFileSync, writeFileSync } from "node:fs";
+          const version = process.env.BETTER_AUTH_VERSION;
+          if (!/^1\.\d+\.\d+$/.test(version)) throw new Error(`Unsupported Better Auth version: ${version}`);
+          const path = "pnpm-workspace.yaml";
+          const source = readFileSync(path, "utf8");
+          const updated = source.replace(/^(  "better-auth": )"[^"]+"$/m, `$1"${version}"`);
+          if (!updated.includes(`"better-auth": "${version}"`)) throw new Error("Missing Better Auth catalog entry");
+          writeFileSync(path, updated);
+          console.log(`Testing Better Auth ${version}`);
+          JS
+      - run: pnpm install --no-frozen-lockfile
+      - run: vp pack
+      - run: vp test run
+      - run: vp -C examples/tanstack test run
+      - run: vp -C examples/tanstack build

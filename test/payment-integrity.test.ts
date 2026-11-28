@@ -76,6 +76,29 @@ async function setup(extra: any = {}) {
   return { data, client, options, plugin, auth, context, ctx, deliver };
 }
 describe("payment integrity", () => {
+  it("checks rotated Paystack signing keys and rejects a stale modern header", async () => {
+    const { auth } = await setup({ webhook: { signingKeys: { whk_active: "whsec_test" } } });
+    const body = '{ "event": "unhandled.event", "data": {} }';
+    const legacy = createHmac("sha512", "sk_test").update(body).digest("hex");
+    const now = Math.floor(Date.now() / 1000);
+    const send = (time: number) => {
+      const digest = createHmac("sha512", "whsec_test").update(`${time}.${body}`).digest("hex");
+      return auth.handler(
+        new Request("http://localhost:3000/api/auth/paystack/webhook", {
+          method: "POST",
+          body,
+          headers: {
+            "content-type": "application/json",
+            "paystack-signature": `t=${time},v1=whk_old:${digest},v1=whk_active:${digest}`,
+            "x-paystack-signature": legacy,
+          },
+        }),
+      );
+    };
+    expect((await send(now)).status).toBe(200);
+    expect((await send(now - 301)).status).toBe(401);
+  });
+
   it("recovers a failed trial-start webhook callback after trial activation", async () => {
     const onTrialStart = vi
       .fn()

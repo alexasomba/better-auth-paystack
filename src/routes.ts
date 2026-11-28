@@ -1,4 +1,4 @@
-import { randomUUID, createHash } from "node:crypto";
+import { randomUUID, createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 import type { components } from "@alexasomba/paystack-node";
 import { HIDE_METADATA } from "better-auth";
@@ -39,7 +39,6 @@ import {
 import { initializeTransactionBodySchema } from "./route-modules/checkout.ts";
 import {
   getAllowedSubscriptionChannels,
-  hmacSha512Hex,
   PAYSTACK_ERROR_CODES,
   PAYSTACK_ERROR_MESSAGES,
 } from "./route-modules/shared.ts";
@@ -128,7 +127,8 @@ export const paystackWebhook = <P extends string = "/webhook">(
           message: "Request object is missing from context",
         });
       }
-      const payload = await request.text();
+      const rawBody = new Uint8Array(await request.arrayBuffer());
+      const payload = new TextDecoder().decode(rawBody);
       const headers = getWebhookHeaders(ctx as GenericEndpointContext);
       const signature = headers?.get("x-paystack-signature");
 
@@ -152,17 +152,55 @@ export const paystackWebhook = <P extends string = "/webhook">(
         }
       }
 
-      if (signature === undefined || signature === null || signature === "") {
-        throw new APIError("UNAUTHORIZED", {
-          message: "Missing x-paystack-signature header",
-          status: 401,
-        });
-      }
+      const modernSignature = headers?.get("paystack-signature");
+      const signingKeys = options.webhook?.signingKeys ?? {};
+      const matches = (digest: Uint8Array, candidate: string) => {
+        if (!/^[0-9a-f]{128}$/.test(candidate)) return false;
+        const bytes = new Uint8Array(64);
+        for (let i = 0; i < bytes.length; i++) {
+          bytes[i] = Number.parseInt(candidate.slice(i * 2, i * 2 + 2), 16);
+        }
+        return timingSafeEqual(digest, bytes);
+      };
 
-      const expected = await hmacSha512Hex(options.secretKey, payload);
-      if (expected !== signature) {
+      if (modernSignature != null) {
+        const fields = modernSignature.split(",").map((field) => field.trim());
+        const timestamps = fields.filter((field) => field.startsWith("t="));
+        const timestamp = timestamps[0]?.slice(2);
+        const validTimestamp =
+          timestamps.length === 1 &&
+          typeof timestamp === "string" &&
+          /^[0-9]+$/.test(timestamp) &&
+          Math.abs(Date.now() / 1000 - Number(timestamp)) <= 300;
+        let verified = false;
+        if (validTimestamp) {
+          for (const field of fields) {
+            const entry = /^v1=(whk_[a-zA-Z0-9]+):([0-9a-f]{128})$/.exec(field);
+            if (!entry) continue;
+            const [, keyId, candidate] = entry;
+            if (!keyId || !candidate || !Object.hasOwn(signingKeys, keyId)) continue;
+            const secret = signingKeys[keyId];
+            if (secret === undefined || secret === "") continue;
+            const digest = createHmac("sha512", secret)
+              .update(timestamp + ".")
+              .update(rawBody)
+              .digest();
+            if (matches(digest, candidate)) verified = true;
+          }
+        }
+        if (!verified) {
+          throw new APIError("UNAUTHORIZED", { message: "Invalid Paystack webhook signature" });
+        }
+      } else if (
+        signature == null ||
+        signature === "" ||
+        !matches(createHmac("sha512", options.secretKey).update(rawBody).digest(), signature)
+      ) {
         throw new APIError("UNAUTHORIZED", {
-          message: "Invalid Paystack webhook signature",
+          message:
+            signature != null && signature !== ""
+              ? "Invalid Paystack webhook signature"
+              : "Missing x-paystack-signature header",
           status: 401,
         });
       }
@@ -171,7 +209,7 @@ export const paystackWebhook = <P extends string = "/webhook">(
       const eventName = event.event;
       const data = event.data;
       const reference = (data as { reference?: string | null })?.reference;
-      const eventId = createHash("sha256").update(payload).digest("hex");
+      const eventId = createHash("sha256").update(rawBody).digest("hex");
       const store = createBillingStore(ctx);
       let claimStatus: string | undefined;
       try {

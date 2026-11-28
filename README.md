@@ -12,6 +12,8 @@ pnpm add better-auth better-auth-paystack @alexasomba/paystack-node
 
 Requires Node.js 22+, Better Auth `>=1.4.22 <2`, and `@alexasomba/paystack-node` `^1.12.1`.
 
+See the [API and compatibility policy](COMPATIBILITY.md).
+
 ## Configure Better Auth
 
 In your server-side auth configuration, keep `PAYSTACK_SECRET_KEY` alongside your Better Auth server environment variables. Register the plugin with your database adapter and mount the Better Auth handler in your framework.
@@ -65,7 +67,7 @@ if (data?.kind === "checkout") {
 
 On return, call `authClient.transaction.verify({ reference })` with the Paystack reference. Grant the purchase server-side after confirming the successful payment matches the stored order, amount, currency, and owner. Make fulfillment idempotent by reference.
 
-Register `https://your-domain.example/api/auth/paystack/webhook` in Paystack for the default Better Auth base path. The plugin validates `x-paystack-signature` with `PAYSTACK_SECRET_KEY`.
+Register `https://your-domain.example/api/auth/paystack/webhook` in Paystack for the default Better Auth base path. Configure `webhook.signingKeys` before enabling timestamped Paystack signatures. Legacy deliveries containing only `x-paystack-signature` use `PAYSTACK_SECRET_KEY`.
 
 ## Subscriptions and organization billing
 
