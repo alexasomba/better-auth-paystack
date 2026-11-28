@@ -147,7 +147,7 @@ describe("paystack type", () => {
       organization: { enabled: true },
     });
     const initResult = plugin.init?.({
-      hasPlugin: () => false,
+      options: { plugins: [] },
       logger,
     } as any) as any;
 

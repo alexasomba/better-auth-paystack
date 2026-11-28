@@ -33,6 +33,7 @@ Un exemple complet illustrant le plugin `better-auth-paystack` avec TanStack Sta
 
 ```bash
 pnpm install
+vp -C ../.. pack
 ```
 
 ### 2. Configurer l'environnement

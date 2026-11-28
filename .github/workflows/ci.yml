@@ -43,6 +43,10 @@ jobs:
       - name: Build package
         run: vp pack
 
+      - name: Test packed plugin across Better Auth versions
+        if: matrix.node == '22.23.3'
+        run: node scripts/test-compatibility.mjs 1.4.22 1.5.6 1.6.35 1.7.7 1.7.28
+
       - name: Check
         run: vp check
 

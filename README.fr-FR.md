@@ -61,7 +61,7 @@ Pour ce référentiel, les responsables peuvent exécuter `pnpm run skills:dry-r
 ### Prérequis
 
 - **Node.js** : `v22.0.0` ou supérieur.
-- **Meilleure authentification** : `v1.6.9` ou supérieur.
+- Better Auth `>=1.4.22 <2`. L’exemple TanStack utilise Better Auth 1.7.28.
 
 ### 1. Installer le plugin et les SDK
 

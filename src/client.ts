@@ -1,4 +1,4 @@
-import type { BetterFetchResponse, BetterFetchOption, BetterFetch } from "@better-fetch/fetch";
+import type { BetterFetchResponse, BetterFetchOption } from "@better-fetch/fetch";
 import type { BetterAuthClientPlugin } from "better-auth/client";
 
 import type { paystack as paystackServer } from "./index.ts";
@@ -174,7 +174,11 @@ type PaystackClientPluginInstance = Omit<
 > & {
   id: "paystack";
   $InferServerPlugin: PaystackClientServerPlugin;
-  getActions: ($fetch: BetterFetch, $store: unknown, options: unknown) => PaystackClientActions;
+  getActions: (
+    $fetch: Parameters<NonNullable<BetterAuthClientPlugin["getActions"]>>[0],
+    $store: unknown,
+    options: unknown,
+  ) => PaystackClientActions;
 };
 
 /**
@@ -201,11 +205,7 @@ export const paystackClient = <
       "/paystack/cancel-subscription": "POST",
       "/paystack/restore-subscription": "POST",
     },
-    getActions: (
-      $fetch: BetterFetch,
-      _store: unknown,
-      _options: unknown,
-    ): PaystackClientActions => {
+    getActions: ($fetch): PaystackClientActions => {
       const fetch = $fetch;
 
       const actions = {

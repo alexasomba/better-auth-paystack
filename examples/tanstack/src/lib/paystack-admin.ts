@@ -84,7 +84,7 @@ async function getAuthenticatedContext() {
     throw new Error("You must be signed in to run trusted billing operations.");
   }
 
-  const ctx = { context: auth.$context } as unknown as GenericEndpointContext;
+  const ctx = { context: await auth.$context } as GenericEndpointContext;
 
   return { ctx, session };
 }
@@ -110,7 +110,7 @@ export const chargeRenewalServerFn = createServerFn({ method: "POST" })
     const { ctx, session } = await getAuthenticatedContext();
 
     const subscription = await ctx.context.adapter.findOne<Subscription>({
-      model: "subscription",
+      model: "paystackSubscription",
       where: [{ field: "id", value: input.subscriptionId }],
     });
 

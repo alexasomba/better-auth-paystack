@@ -61,7 +61,7 @@ For this repository, maintainers can run `pnpm run skills:dry-run` to preview di
 ### Prerequisites
 
 - **Node.js**: `v22.0.0` or higher.
-- **Better Auth**: `v1.6.9` or higher.
+- Better Auth `>=1.4.22 <2`. The TanStack demo uses Better Auth 1.7.28.
 
 ### 1. Install Plugin & SDKs
 

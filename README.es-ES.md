@@ -61,7 +61,7 @@ En este repositorio, los mantenedores pueden ejecutar `pnpm run skills:dry-run` 
 ### Requisitos previos
 
 - **Node.js**: versión `v22.0.0` o posterior.
-- **Better Auth**: versión `v1.6.9` o posterior.
+- Better Auth `>=1.4.22 <2`. El ejemplo de TanStack utiliza Better Auth 1.7.28.
 
 ### 1. Instala el plugin y los SDK
 

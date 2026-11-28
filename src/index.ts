@@ -109,7 +109,8 @@ interface PaystackPluginInitResult {
   };
 }
 
-type PaystackPluginInitContext = Pick<AuthContext, "hasPlugin" | "logger"> & {
+type PaystackPluginInitContext = Pick<AuthContext, "logger"> & {
+  options: Pick<AuthContext["options"], "plugins">;
   adapter: BillingStoreAdapter;
 };
 
@@ -174,7 +175,8 @@ const createPaystackPlugin = <
     },
     schema: getSchema(options),
     init: ((ctx: PaystackPluginInitContext) => {
-      const organizationPluginAvailable = ctx.hasPlugin("organization");
+      const organizationPluginAvailable =
+        ctx.options.plugins?.some((plugin) => plugin.id === "organization") === true;
       if (options.organization?.enabled === true && !organizationPluginAvailable) {
         ctx.logger.error(
           "Paystack organization billing is enabled, but the Better Auth organization plugin was not found. Organization billing hooks will be skipped.",

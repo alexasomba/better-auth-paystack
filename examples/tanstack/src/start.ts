@@ -1,4 +1,4 @@
-import { createMiddleware, createStart } from "@tanstack/react-start";
+import { createCsrfMiddleware, createMiddleware, createStart } from "@tanstack/react-start";
 
 import { homeMarkdown, linkHeader, markdownTokenCount } from "@/lib/agent-discovery";
 
@@ -27,5 +27,8 @@ const agentDiscoveryMiddleware = createMiddleware().server(async ({ next, reques
 });
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [agentDiscoveryMiddleware],
+  requestMiddleware: [
+    createCsrfMiddleware({ filter: (ctx) => ctx.handlerType === "serverFn" }),
+    agentDiscoveryMiddleware,
+  ],
 }));

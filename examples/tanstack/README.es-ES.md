@@ -33,6 +33,7 @@ Un ejemplo completo que demuestra el complemento `better-auth-paystack` con TanS
 
 ```bash
 pnpm install
+vp -C ../.. pack
 ```
 
 ### 2. Configurar el entorno
