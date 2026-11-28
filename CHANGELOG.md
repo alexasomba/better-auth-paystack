@@ -4,6 +4,13 @@
 
 - publish the npmjs package through the official npm provenance path
 
+## [4.0.2](https://github.com/alexasomba/better-auth-paystack/compare/v4.0.1...v4.0.2) (2026-11-28)
+
+
+### Documentation
+
+* **skills:** add Paystack guides for Hono and Next.js ([#229](https://github.com/alexasomba/better-auth-paystack/issues/229)) ([7b9e372](https://github.com/alexasomba/better-auth-paystack/commit/7b9e372da9e1c16d09a52ed10dd1553cc8019b3e))
+
 ## [4.0.1](https://github.com/alexasomba/better-auth-paystack/compare/v4.0.0...v4.0.1) (2026-11-28)
 
 

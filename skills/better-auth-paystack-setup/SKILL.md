@@ -5,7 +5,7 @@ description: >-
 license: MIT
 metadata:
   library: better-auth-paystack
-  library_version: "4.0.1" # x-release-please-version
+  library_version: "4.0.2" # x-release-please-version
   purpose: >-
     Configure better-auth-paystack with Better Auth. Use when adding the paystack() server plugin, paystackClient() client plugin, schema overrides, products/plans, webhook verification, or canonical authClient.paystack/subscription/transaction actions.
 ---
