@@ -116,20 +116,6 @@ for (const field of [
   }
 }
 
-if (!bundledTarball) {
-  // The published package can still pin an older peer while our workspace tests a wider range.
-  const publishedPeer = JSON.parse(
-    execFileSync(
-      "pnpm",
-      ["view", `${plugin.name}@${plugin.version}`, "peerDependencies.better-auth", "--json"],
-      { cwd: root, encoding: "utf8", timeout: 30_000 },
-    ),
-  );
-  if (typeof publishedPeer === "string" && /^\d+\.\d+\.\d+$/.test(publishedPeer)) {
-    app.dependencies["better-auth"] = publishedPeer;
-  }
-}
-
 if (demo === "tanstack") {
   app.scripts.typecheck ??= "tsc --noEmit";
 }
@@ -160,6 +146,34 @@ for (const name of [
 for (const [selector, spec] of Object.entries(config.overrides ?? {})) {
   const name = selector.match(/^(@[^/]+\/[^@]+|[^@]+)/)?.[0];
   config.overrides[selector] = resolveCatalog(name, spec);
+}
+function viewPackage(name, field) {
+  return JSON.parse(
+    execFileSync("pnpm", ["view", name, field, "--json"], {
+      cwd: root,
+      encoding: "utf8",
+      timeout: 30_000,
+    }),
+  );
+}
+
+if (!bundledTarball) {
+  // An existing npm release may have narrower peers than the current workspace.
+  const publishedPeer = viewPackage(
+    `${plugin.name}@${plugin.version}`,
+    "peerDependencies.better-auth",
+  );
+  if (typeof publishedPeer === "string" && /^\d+\.\d+\.\d+$/.test(publishedPeer)) {
+    app.dependencies["better-auth"] = publishedPeer;
+    const authFetch = viewPackage(
+      `better-auth@${publishedPeer}`,
+      "dependencies.@better-fetch/fetch",
+    );
+    if (typeof authFetch === "string") {
+      // Keep the client declaration types shared with the pinned Better Auth release.
+      config.overrides = { ...config.overrides, "@better-fetch/fetch": authFetch };
+    }
+  }
 }
 if (!bundledTarball && config.minimumReleaseAge) {
   config.minimumReleaseAgeExclude = [
