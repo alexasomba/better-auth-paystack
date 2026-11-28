@@ -65,13 +65,15 @@ if (data?.kind === "checkout") {
 
 Au retour, appelez `authClient.transaction.verify({ reference })`. Livrez l’achat côté serveur lorsque le paiement confirmé correspond à la commande, au montant, à la devise et au titulaire. Utilisez la référence comme clé d’idempotence.
 
-Enregistrez `https://your-domain.example/api/auth/paystack/webhook` dans Paystack pour le chemin Better Auth par défaut. Le plugin vérifie `x-paystack-signature` avec `PAYSTACK_SECRET_KEY`.
+Enregistrez `https://your-domain.example/api/auth/paystack/webhook` dans Paystack pour le chemin Better Auth par défaut. Utilisez `webhook.signingKeys` pour associer les identifiants des clés à leurs secrets de signature pour `paystack-signature`. Les notifications portant uniquement l’ancienne signature `x-paystack-signature` sont vérifiées avec `PAYSTACK_SECRET_KEY`. [Configuration et rapprochement des paiements (en anglais)](README.md#webhooks-and-payment-recovery)
 
 ## Abonnements et facturation des organisations
 
 - Activez `subscription.enabled` et configurez `subscription.plans`. Utilisez `planCode` pour les offres gérées par Paystack. Pour les offres locales, configurez le montant, la devise et l’intervalle et omettez `planCode`. [Parcours de facturation](skills/paystack-billing-flows/SKILL.md) · [Renouvellements locaux](skills/paystack-local-subscriptions/SKILL.md)
 - Activez le plugin d’organisation et `organization.enabled` pour facturer une organisation. Par défaut, les propriétaires et les administrateurs peuvent gérer la facturation. [Facturation des organisations](skills/paystack-organization-billing/SKILL.md)
 - Configurez le catalogue, les essais et les limites côté serveur. [Catalogue et limites](skills/paystack-catalog-limits/SKILL.md) · [API cliente](skills/paystack-client-api/SKILL.md) · [Webhooks](skills/paystack-webhooks-events/SKILL.md)
+
+Consultez les [exemples de configuration et de changement d’offre (en anglais)](README.md#subscriptions-and-organization-billing).
 
 ## Starters autonomes
 
@@ -85,7 +87,7 @@ npm create better-auth-paystack@latest my-worker -- --template hono
 
 Configurez l’environnement selon le README généré, puis exécutez `pnpm install --frozen-lockfile` et `pnpm dev`.
 
-Téléchargez le starter TanStack autonome dans la prochaine version. L’archive contient le fichier de verrouillage et un modèle d’environnement. Extrayez-la, configurez l’environnement, puis exécutez `pnpm install --frozen-lockfile` et `pnpm dev`. [GitHub Releases](https://github.com/alexasomba/better-auth-paystack/releases)
+Vous pouvez aussi télécharger les starters TanStack Start, Next.js et Hono. Chaque archive contient le fichier de verrouillage et un modèle d’environnement. Suivez les instructions du README après avoir extrait l’archive. [GitHub Releases](https://github.com/alexasomba/better-auth-paystack/releases)
 
 Depuis le dépôt, exportez la démo avec le paquet publié ou une archive locale créée via `vp pack` puis `pnpm pack`.
 
