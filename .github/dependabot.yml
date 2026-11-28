@@ -9,3 +9,29 @@ updates:
       - "alexasomba"
     labels:
       - "dependencies"
+    groups:
+      better-auth:
+        patterns:
+          - "better-auth"
+          - "@better-auth/*"
+          - "@better-fetch/*"
+      tanstack-start:
+        patterns:
+          - "@tanstack/*"
+          - "@vitejs/plugin-react"
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+      vite-plus:
+        patterns:
+          - "vite"
+          - "vite-plus"
+          - "@voidzero-dev/*"
+          - "vitest"
+          - "@vitest/*"
+      workers:
+        patterns:
+          - "@cloudflare/*"
+          - "@opennextjs/cloudflare"
+          - "wrangler"

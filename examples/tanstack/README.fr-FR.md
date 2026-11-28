@@ -38,13 +38,10 @@ vp -C ../.. pack
 
 ### 2. Configurer l'environnement
 
-Créez un fichier `.dev.vars` :
+Copiez les variables d’exemple. Définissez une clé de test Paystack et générez un secret Better Auth dans `.dev.vars`.
 
-```env
-PAYSTACK_SECRET_KEY=sk_test_...
-BETTER_AUTH_SECRET=your-secret-key
-BETTER_AUTH_URL=http://localhost:3000
-VITE_BETTER_AUTH_URL=http://localhost:3000
+```bash
+cp .dev.vars.example .dev.vars
 ```
 
 ### 3. Exécutez le serveur de développement

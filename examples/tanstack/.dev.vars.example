@@ -1,0 +1,6 @@
+# Use a Paystack test secret key for local checkout.
+PAYSTACK_SECRET_KEY=sk_test_replace_me
+# Replace this with a generated secret before starting the example.
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=http://localhost:3000
+VITE_BETTER_AUTH_URL=http://localhost:3000

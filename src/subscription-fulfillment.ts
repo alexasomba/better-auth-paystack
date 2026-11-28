@@ -14,7 +14,14 @@ import type {
   Subscription,
 } from "./types.ts";
 
-const progressSchema = z.object({
+interface FulfillmentProgress {
+  version: 1;
+  completed: ("complete" | "update" | "trialStart")[];
+  remoteCreationSubmitted?: boolean;
+  remoteSubscriptionCode?: string;
+}
+
+const progressSchema: z.ZodType<FulfillmentProgress> = z.object({
   version: z.literal(1),
   completed: z.array(z.enum(["complete", "update", "trialStart"])),
   remoteCreationSubmitted: z.boolean().optional(),
@@ -23,7 +30,7 @@ const progressSchema = z.object({
 interface Claim {
   eventId: string;
   status: string;
-  progress: z.infer<typeof progressSchema>;
+  progress: FulfillmentProgress;
 }
 const unavailable = () =>
   new APIError("SERVICE_UNAVAILABLE", {

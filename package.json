@@ -75,8 +75,8 @@
     "lint": "vp lint src",
     "lint:package": "publint run --strict",
     "lint:types": "node scripts/lint-types-packed.mjs",
-    "typecheck:nextjs": "tsc6 -p examples/nextjs/tsconfig.json --noEmit",
-    "typecheck": "tsc6 -p tsconfig.json --noEmit"
+    "typecheck:nextjs": "vp -C examples/nextjs run typecheck",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@alexasomba/paystack-node": "catalog:",
@@ -101,11 +101,8 @@
   "peerDependencies": {
     "better-auth": ">=1.4.22 <2"
   },
-  "optionalDependencies": {
-    "@rollup/rollup-linux-x64-gnu": "catalog:"
-  },
   "engines": {
     "node": ">=22.0.0"
   },
-  "packageManager": "pnpm@12.11.2"
+  "packageManager": "pnpm@12.23.0"
 }
