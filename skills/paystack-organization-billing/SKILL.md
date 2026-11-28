@@ -1,7 +1,7 @@
 ---
 name: paystack-organization-billing
 description: >-
-  Set up or review organization-scoped Paystack billing in Better Auth. Use for organization.enabled, referenceId, billingRoles, authorizeReference, seat enforcement, team limits, or custom organization entitlements.
+  Configure Paystack organization billing in Better Auth. Use for team subscriptions, billing roles, reference authorization, seat limits, and organization entitlements.
 license: MIT
 metadata:
   library: better-auth-paystack
@@ -10,7 +10,9 @@ metadata:
     Configure organization billing in better-auth-paystack. Use for organization.enabled, Better Auth organization plugin setup, owner/admin default billing authorization, organization.billingRoles, subscription.authorizeReference, organization Paystack customers, seats, invitations, members, and team limits.
 ---
 
-# Paystack organization billing
+# Paystack organization billing and team subscriptions in Better Auth
+
+Bill a team through its Better Auth organization ID and enforce billing permissions and subscription limits on the server.
 
 1. Install the Better Auth organization plugin alongside `paystack({ organization: { enabled: true }, ... })`.
 2. Pass the selected organization ID as `referenceId` on checkout and use the same scope on list requests. The default billing roles are `owner` and `admin`. Configure `organization.billingRoles` for an additional role.

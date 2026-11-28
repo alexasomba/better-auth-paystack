@@ -1,7 +1,7 @@
 ---
 name: paystack-schema-migrations
 description: >-
-  Generate or migrate the Better Auth schema for better-auth-paystack. Use for the old scoped package, legacy subscription or customer records, encrypted credentials, provider-owned tables, and migratePaystackSubscriptionSchema.
+  Generate the Better Auth schema for Paystack or migrate existing billing records. Use for the old scoped package, legacy customer and subscription data, and encrypted credentials.
 license: MIT
 metadata:
   library: better-auth-paystack
@@ -10,7 +10,7 @@ metadata:
     Modify or review better-auth-paystack database schema behavior. Use for paystackProduct, paystackPlan, paystackTransaction, subscription, user.paystackCustomerCode, organization.paystackCustomerCode/email, Better Auth schema overrides, mergeSchema behavior, migrations, indexes, unique fields, and backward-compatible table or field changes.
 ---
 
-# Paystack schema and migration
+# Paystack database schema and migrations for Better Auth
 
 Generate and apply the Better Auth schema using the app's configured database adapter and plugin options. See the [Better Auth CLI guide](https://www.better-auth.com/docs/concepts/cli).
 

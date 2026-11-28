@@ -1,7 +1,7 @@
 ---
 name: paystack-client-api
 description: >-
-  Call or type the better-auth-paystack browser client. Use for transaction.initialize, verify and list, subscription actions, catalog methods, fetch errors, and the PaystackInitializeResult union.
+  Use the Better Auth Paystack browser client for transaction and subscription methods, catalog queries, typed responses, and fetch errors.
 license: MIT
 metadata:
   library: better-auth-paystack
@@ -10,9 +10,11 @@ metadata:
     Modify or use the better-auth-paystack browser client API. Use for paystackClient(), authClient.paystack, authClient.transaction, authClient.subscription, initializeTransaction, verifyTransaction, listTransactions, listSubscriptions, listProducts, listPlans, subscription billingPortal/manageLink, cancel/restore methods, BetterFetch throw option return types, and legacy disable/enable aliases.
 ---
 
-# Paystack client calls
+# Paystack browser client API for Better Auth
 
-Register `paystackClient()` from `better-auth-paystack/client`. Call these methods on the Better Auth client:
+The `paystackClient()` plugin exposes typed checkout, verification, subscriptions, and catalog methods on the Better Auth client.
+
+Register `paystackClient()` from `better-auth-paystack/client`.
 
 | Method                                                               | Input or purpose                                                          |
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------- |

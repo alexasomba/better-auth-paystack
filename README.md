@@ -106,11 +106,24 @@ pnpm starter:export tanstack /tmp/paystack-local --tarball /path/to/better-auth-
 
 Paystack also publishes Next.js and Hono starter archives. Use `nextjs` or `hono` as the demo name to export either one.
 
-## Demo and agent skills
+## Demos and agent guides
 
 The [TanStack Start demo](examples/tanstack/README.md) includes setup instructions, billing screens, and test commands.
 
-The npm package includes [agent skills](skills). With pnpm 12.11 or later, run `pnpm approve` after installing the package and approve its skills when prompted. TanStack Intent can list and load the same files from your project.
+### Paystack integration skills
+
+- [Install and configure Paystack payments](skills/better-auth-paystack-setup/SKILL.md)
+- [Implement checkout and subscription billing](skills/paystack-billing-flows/SKILL.md)
+- [Configure products, plans, trials, and seat limits](skills/paystack-catalog-limits/SKILL.md)
+- [Call the Paystack browser client API](skills/paystack-client-api/SKILL.md)
+- [Run recurring payment and renewal jobs](skills/paystack-local-subscriptions/SKILL.md)
+- [Set up organization billing and team subscriptions](skills/paystack-organization-billing/SKILL.md)
+- [Generate or migrate the Paystack database schema](skills/paystack-schema-migrations/SKILL.md)
+- [Integrate Paystack in TanStack Start](skills/paystack-tanstack-start/SKILL.md)
+- [Test Paystack payments and webhooks](skills/paystack-testing-fixtures/SKILL.md)
+- [Verify webhook signatures and reconcile payments](skills/paystack-webhooks-events/SKILL.md)
+
+The npm package includes these skills. With pnpm 12.11 or later, run `pnpm approve` after installing the package to review and approve its skills. Use TanStack Intent to list and load them from your project.
 
 ```sh
 pnpm dlx @tanstack/intent list

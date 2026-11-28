@@ -1,7 +1,7 @@
 ---
 name: paystack-webhooks-events
 description: >-
-  Configure Paystack webhooks or troubleshoot event processing in better-auth-paystack. Use for x-paystack-signature, charge.success, subscription callbacks, webhook retries, and trusted transaction reconciliation.
+  Configure or troubleshoot Paystack webhooks in Better Auth. Use for timestamped and legacy signatures, event retries, and transaction or subscription reconciliation.
 license: MIT
 metadata:
   library: better-auth-paystack
@@ -10,9 +10,11 @@ metadata:
     Implement, debug, or test better-auth-paystack webhook handling. Use for Paystack webhook signatures, secretKey verification, trusted IP checks, charge.success, reconcilePaystackTransaction, subscription.create, subscription.disable, subscription.enable, product quantity updates, subscription status changes, metadata parsing, and event hooks.
 ---
 
-# Paystack webhooks and reconciliation
+# Verify Paystack webhook signatures and reconcile payments
 
-- Register `/api/auth/paystack/webhook` under the mounted auth base path in the Paystack dashboard. The plugin checks the HMAC SHA-512 of the raw body using `secretKey`, the same Paystack API secret. Preserve the request body through any proxy.
+Register the Better Auth Paystack webhook, verify the signed request body, and reconcile successful charges against the stored order.
+
+- Register `/api/auth/paystack/webhook` under the mounted auth base path in the Paystack dashboard. Preserve the exact request body through any proxy. Set `webhook.signingKeys` to map key IDs to signing secrets for timestamped `paystack-signature` deliveries. Deliveries with only the legacy `x-paystack-signature` use the Paystack API secret.
 - Let the plugin reconcile transaction and subscription state. Use `onEvent` or subscription lifecycle callbacks for app-specific side effects. Make them idempotent using a transaction reference or durable event/business key. Test duplicate, concurrent, and retried deliveries.
 - Complete a paid order only after verifying its reference, amount, currency, and owner. Keep the product/order binding in server-owned data. A browser return URL or provider event notification alone is insufficient.
 - Use `reconcilePaystackTransaction(ctx, options, { reference })` from trusted server code for recovery. It verifies the reference with the provider and reports reconciliation status. Authorize any application endpoint that invokes the helper.

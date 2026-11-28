@@ -1,7 +1,7 @@
 ---
 name: better-auth-paystack-setup
 description: >-
-  Set up better-auth-paystack. Use when installing the Paystack SDK, adding the Better Auth server or client plugin, configuring secrets, or making the first payment in a new app.
+  Install and configure Paystack payments in Better Auth. Use for server and browser plugin setup, secret keys, schema setup, and a first test-mode checkout.
 license: MIT
 metadata:
   library: better-auth-paystack
@@ -10,7 +10,9 @@ metadata:
     Configure better-auth-paystack with Better Auth. Use when adding the paystack() server plugin, paystackClient() client plugin, schema overrides, products/plans, webhook verification, or canonical authClient.paystack/subscription/transaction actions.
 ---
 
-# Set up Better Auth Paystack
+# Set up Paystack payments with Better Auth
+
+Set up `better-auth-paystack` to accept one-time payments or subscriptions in a Node.js app. Wire up the server plugin, browser client, database schema, and Paystack webhook before testing checkout.
 
 1. Install `better-auth-paystack`, `better-auth` and `@alexasomba/paystack-node`. Use Node.js 22+, Better Auth `>=1.4.22 <2`, and the Paystack SDK `^1.12.1`.
 2. On the server, create the SDK with `createPaystack({ secretKey })` and pass it as `paystackClient` to `paystack({ secretKey, paystackClient, ... })`. Load the key from `PAYSTACK_SECRET_KEY`. Use a persistent Better Auth adapter and mount the normal auth handler.
