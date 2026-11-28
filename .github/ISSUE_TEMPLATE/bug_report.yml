@@ -1,0 +1,29 @@
+name: Bug report
+description: Report a reproducible problem with Paystack or a starter.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Search existing issues first. Remove secrets, tokens, and customer details from reproductions and logs.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions and runtime
+      description: Include better-auth-paystack, Better Auth, Node.js, and the framework or starter.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Share a minimal example and say whether you used Paystack test mode.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+      description: Describe the expected result and include relevant redacted errors.
+    validations:
+      required: true

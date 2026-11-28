@@ -75,6 +75,14 @@ Register `https://your-domain.example/api/auth/paystack/webhook` in Paystack for
 - Enable the Better Auth organization plugin and Paystack's `organization.enabled` to bill an organization. Billing actions default to owner and admin roles. [Organization billing](skills/paystack-organization-billing/SKILL.md)
 - Configure catalog items, trials, and limits on the server. [Catalog and limits](skills/paystack-catalog-limits/SKILL.md) · [Client API](skills/paystack-client-api/SKILL.md) · [Webhooks](skills/paystack-webhooks-events/SKILL.md)
 
+## Run the TanStack demo with Docker
+
+With Docker Compose 2.24 or later, run `docker compose up --build` from the repository root and open [http://localhost:3000](http://localhost:3000). Set `DEMO_PORT` in your shell to use another host port.
+
+The demo uses in-memory data. Restarting the container clears local accounts and demo billing records. To configure sandbox checkout, add the required values to the ignored root `.env.docker` file. Use `PAYSTACK_SECRET_KEY` with a Paystack test key for checkout. The container generates a local auth secret at startup when `BETTER_AUTH_SECRET` is unset.
+
+Run `docker compose down` to stop the demo. See [Contributing](CONTRIBUTING.md) for issue reports, local checks, and release notes.
+
 ## Standalone starters
 
 Scaffold a project with npm. TanStack Start is the default.

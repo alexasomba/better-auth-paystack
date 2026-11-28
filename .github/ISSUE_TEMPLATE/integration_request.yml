@@ -1,0 +1,24 @@
+name: Integration request
+description: Request a framework, deployment, or Paystack integration example.
+title: "[Integration]: "
+labels: [enhancement]
+body:
+  - type: input
+    id: target
+    attributes:
+      label: Integration and version
+      description: Name the framework, runtime, adapter, or Paystack API feature.
+    validations:
+      required: true
+  - type: textarea
+    id: flow
+    attributes:
+      label: Use case and expected workflow
+      description: Describe what an example should demonstrate.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Documentation and test environment
+      description: Link to relevant official docs and describe how maintainers can try the flow safely.
