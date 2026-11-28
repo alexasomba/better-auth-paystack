@@ -75,6 +75,16 @@ Enregistrez `https://your-domain.example/api/auth/paystack/webhook` dans Paystac
 
 ## Starters autonomes
 
+Créez un projet avec npm. TanStack Start est le choix par défaut.
+
+```sh
+npm create better-auth-paystack@latest my-app
+npm create better-auth-paystack@latest my-next-app -- --template nextjs
+npm create better-auth-paystack@latest my-worker -- --template hono
+```
+
+Configurez l’environnement selon le README généré, puis exécutez `pnpm install --frozen-lockfile` et `pnpm dev`.
+
 Téléchargez le starter TanStack autonome dans la prochaine version. L’archive contient le fichier de verrouillage et un modèle d’environnement. Extrayez-la, configurez l’environnement, puis exécutez `pnpm install --frozen-lockfile` et `pnpm dev`. [GitHub Releases](https://github.com/alexasomba/better-auth-paystack/releases)
 
 Depuis le dépôt, exportez la démo avec le paquet publié ou une archive locale créée via `vp pack` puis `pnpm pack`.

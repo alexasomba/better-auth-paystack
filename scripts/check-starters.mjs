@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { once } from "node:events";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { createServer as createRegistry } from "node:http";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, sep } from "node:path";
@@ -10,7 +12,8 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const plugin = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-const supported = ["tanstack", "nextjs", "hono"];
+const creator = JSON.parse(readFileSync(join(root, "packages/create/package.json"), "utf8"));
+const supported = creator.starterTemplates;
 const demos = process.argv.length > 2 ? process.argv.slice(2) : supported;
 assert.ok(
   demos.every((demo) => supported.includes(demo)),
@@ -126,6 +129,64 @@ async function checkRuntime(demo, cwd, origin, port) {
   }
 }
 
+async function createViaNpm(tarball, destinations) {
+  const packed = readFileSync(tarball);
+  const manifest = JSON.parse(
+    execFileSync("tar", ["-xOf", tarball, "package/package.json"], { encoding: "utf8" }),
+  );
+  const registry = createRegistry((request, response) => {
+    if (request.url === "/creator.tgz") {
+      response.setHeader("content-type", "application/octet-stream");
+      response.end(packed);
+    } else if (request.url === `/${manifest.name}`) {
+      response.setHeader("content-type", "application/json");
+      response.end(
+        JSON.stringify({
+          name: manifest.name,
+          "dist-tags": { latest: manifest.version },
+          versions: {
+            [manifest.version]: {
+              ...manifest,
+              dist: {
+                tarball: `${registryUrl}/creator.tgz`,
+                integrity: `sha512-${createHash("sha512").update(packed).digest("base64")}`,
+              },
+            },
+          },
+        }),
+      );
+    } else {
+      response.writeHead(404).end();
+    }
+  });
+  registry.listen(0, "127.0.0.1");
+  await once(registry, "listening");
+  const registryUrl = `http://127.0.0.1:${registry.address().port}`;
+  try {
+    for (const [demo, destination] of destinations) {
+      const npm = spawn(
+        "npm",
+        [
+          "--yes",
+          "--registry",
+          registryUrl,
+          "--cache",
+          join(work, "npm-cache"),
+          "create",
+          `${plugin.name}@latest`,
+          destination,
+          ...(demo === "tanstack" ? [] : ["--", "--template", demo]),
+        ],
+        { cwd: work, env, stdio: "inherit" },
+      );
+      const [code] = await once(npm, "exit");
+      assert.equal(code, 0, `npm create ${plugin.name} ${demo}`);
+    }
+  } finally {
+    await new Promise((resolve) => registry.close(resolve));
+  }
+}
+
 try {
   run("pnpm", ["exec", "vp", "pack"]);
   const archives = join(work, "archives");
@@ -133,8 +194,11 @@ try {
   run("pnpm", ["pack", "--pack-destination", archives]);
   const tarball = join(archives, `${plugin.name}-${plugin.version}.tgz`);
 
-  for (const demo of demos) {
-    const cwd = join(work, demo);
+  const templates = join(work, "templates");
+  mkdirSync(templates);
+  for (const demo of supported) {
+    const folder = `${demo}-starter`;
+    const cwd = join(templates, folder);
     run(process.execPath, [
       join(root, "scripts", "export-starter.mjs"),
       demo,
@@ -142,7 +206,14 @@ try {
       "--tarball",
       tarball,
     ]);
-    run("pnpm", ["install", "--strict-peer-dependencies"], cwd);
+    run("pnpm", ["install", "--lockfile-only", "--strict-peer-dependencies"], cwd);
+    run("tar", ["-czf", join(archives, `${folder}.tar.gz`), "-C", templates, folder]);
+  }
+  run("pnpm", ["creator:pack", archives, archives]);
+  const destinations = demos.map((demo) => [demo, join(work, demo)]);
+  await createViaNpm(join(archives, `${creator.name}-${plugin.version}.tgz`), destinations);
+  for (const [demo, cwd] of destinations) {
+    run("pnpm", ["install", "--frozen-lockfile", "--strict-peer-dependencies"], cwd);
     const installed = realpathSync(join(cwd, "node_modules", plugin.name));
     assert.ok(installed.startsWith(`${realpathSync(cwd)}${sep}node_modules${sep}`), installed);
     const packed = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"));
@@ -161,9 +232,10 @@ try {
     writeFileSync(join(cwd, envFile), localEnv, { mode: 0o600 });
 
     run("pnpm", ["run", "typecheck"], cwd);
-    if (demo !== "nextjs") run("pnpm", ["run", "test"], cwd);
+    const starter = JSON.parse(readFileSync(join(cwd, "package.json"), "utf8"));
+    if (starter.scripts.test) run("pnpm", ["run", "test"], cwd);
     run("pnpm", ["run", "build"], cwd);
-    if (demo === "tanstack") run("pnpm", ["run", "wrangler:dry-run"], cwd);
+    if (starter.scripts["wrangler:dry-run"]) run("pnpm", ["run", "wrangler:dry-run"], cwd);
     await checkRuntime(demo, cwd, origin, port);
     if (demo === "nextjs") {
       run("pnpm", ["exec", "opennextjs-cloudflare", "build"], cwd);
