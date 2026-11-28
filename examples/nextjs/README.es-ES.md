@@ -8,23 +8,19 @@ Este ejemplo monta Better Auth (con el complemento Paystack) en `GET/POST /api/a
 
 ### Configuración
 
-1. Instalar + compilar (raíz del repositorio):
+<!-- workspace-only:start -->
 
-```bash
-vp install
-vp pack
+Instala y compila el plugin desde la raíz si usas el ejemplo del repositorio. Run `vp pack` at the root.
+<!-- workspace-only:end -->
+
+```sh
+pnpm install
 ```
 
-2. Instale departamentos de ejemplo:
-
-```bash
-cd examples/nextjs
-vp install
-```
-
-3. Configurar el entorno:
+Configurar el entorno:
 
 - Copiar `.env.example` a `.env.local`
+- Genera un secreto largo para Better Auth y configura `BETTER_AUTH_SECRET`.
 - Complete `PAYSTACK_SECRET_KEY`
 
 Nota: La verificación del webhook de Paystack utiliza la misma clave secreta de Paystack para `x-paystack-signature` HMAC. `PAYSTACK_WEBHOOK_SECRET` es opcional y el valor predeterminado es `PAYSTACK_SECRET_KEY` en este ejemplo.
@@ -37,12 +33,9 @@ Esta demostración admite la creación de clientes de Paystack en los flujos de 
 
 ### Validar
 
-Desde la raíz del repositorio:
-
 ```bash
-vp -C examples/nextjs run typecheck
-vp -C examples/nextjs run lint
-vp -C examples/nextjs run build
+pnpm typecheck
+pnpm build
 ```
 
 ### Almacenamiento

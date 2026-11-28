@@ -1,7 +1,5 @@
 /* oxlint-disable @typescript-eslint/strict-boolean-expressions */
 
-import { betterAuth } from "better-auth";
-import { memoryAdapter } from "better-auth/adapters/memory";
 import { createAuthClient } from "better-auth/client";
 import { organizationClient } from "better-auth/client/plugins";
 import { setCookieToHeader } from "better-auth/cookies";
@@ -12,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { paystackClient } from "../src/client.ts";
 import { paystack } from "../src/index.ts";
 import type { Member } from "../src/types.ts";
+import { createMemoryAuth } from "./helpers/memory-auth.ts";
 import { expectCheckoutResult } from "./helpers/paystack-results.ts";
 
 /* oxlint-disable @typescript-eslint/strict-boolean-expressions */
@@ -26,16 +25,6 @@ describe("planCode and organization referenceId tests", () => {
 
   describe("planCode subscription flow", () => {
     it("should initialize transaction with planCode correctly", async () => {
-      const data: Record<string, any[]> = {
-        user: [],
-        session: [],
-        verification: [],
-        account: [],
-        paystackSubscription: [],
-        paystackTransaction: [],
-      };
-      const memory = memoryAdapter(data);
-
       const paystackSdk = {
         transaction: {
           initialize: vi.fn().mockResolvedValue({
@@ -62,10 +51,9 @@ describe("planCode and organization referenceId tests", () => {
         },
       } as any;
 
-      const auth = betterAuth({
+      const auth = createMemoryAuth({
         baseURL: "http://localhost:3000",
         trustedOrigins: ["http://localhost:3000"],
-        database: memory,
         emailAndPassword: { enabled: true },
         plugins: [
           paystack<any>({
@@ -134,16 +122,6 @@ describe("planCode and organization referenceId tests", () => {
     });
 
     it("should initialize transaction with local amount when no planCode", async () => {
-      const data: Record<string, any[]> = {
-        user: [],
-        session: [],
-        verification: [],
-        account: [],
-        paystackSubscription: [],
-        paystackTransaction: [],
-      };
-      const memory = memoryAdapter(data);
-
       const paystackSdk = {
         transaction: {
           initialize: vi.fn().mockResolvedValue({
@@ -167,10 +145,9 @@ describe("planCode and organization referenceId tests", () => {
         },
       } as any;
 
-      const auth = betterAuth({
+      const auth = createMemoryAuth({
         baseURL: "http://localhost:3000",
         trustedOrigins: ["http://localhost:3000"],
-        database: memory,
         emailAndPassword: { enabled: true },
         plugins: [
           paystack<any>({
@@ -184,7 +161,6 @@ describe("planCode and organization referenceId tests", () => {
                   amount: 2500000,
                   currency: "NGN",
                   interval: "monthly",
-                  planCode: "PLN_team",
                   paystackId: "ID_team",
                 },
               ],
@@ -229,19 +205,6 @@ describe("planCode and organization referenceId tests", () => {
 
   describe("organization referenceId billing", () => {
     it("should authorize referenceId for org owner", async () => {
-      const data: Record<string, any[]> = {
-        user: [],
-        session: [],
-        verification: [],
-        account: [],
-        paystackSubscription: [],
-        paystackTransaction: [],
-        organization: [],
-        member: [],
-        invitation: [],
-      };
-      const memory = memoryAdapter(data);
-
       const paystackSdk = {
         transaction: {
           initialize: vi.fn().mockResolvedValue({
@@ -265,10 +228,9 @@ describe("planCode and organization referenceId tests", () => {
         },
       } as any;
 
-      const auth = betterAuth({
+      const auth = createMemoryAuth({
         baseURL: "http://localhost:3000",
         trustedOrigins: ["http://localhost:3000"],
-        database: memory,
         emailAndPassword: { enabled: true },
         plugins: [
           organization(),
@@ -356,19 +318,6 @@ describe("planCode and organization referenceId tests", () => {
     });
 
     it("should reject referenceId for unauthorized user", async () => {
-      const data: Record<string, any[]> = {
-        user: [],
-        session: [],
-        verification: [],
-        account: [],
-        paystackSubscription: [],
-        paystackTransaction: [],
-        organization: [],
-        member: [],
-        invitation: [],
-      };
-      const memory = memoryAdapter(data);
-
       const paystackSdk = {
         transaction: {
           initialize: vi.fn(),
@@ -376,10 +325,9 @@ describe("planCode and organization referenceId tests", () => {
         },
       } as any;
 
-      const auth = betterAuth({
+      const auth = createMemoryAuth({
         baseURL: "http://localhost:3000",
         trustedOrigins: ["http://localhost:3000"],
-        database: memory,
         emailAndPassword: { enabled: true },
         plugins: [
           organization(),

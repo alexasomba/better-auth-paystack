@@ -31,19 +31,21 @@ Un ejemplo completo que demuestra el complemento `better-auth-paystack` con TanS
 
 ### 1. Instalar dependencias
 
+<!-- workspace-only:start -->
+
+Si usas el repositorio del plugin, ejecuta `vp pack` desde la raíz antes de iniciar esta demo.
+<!-- workspace-only:end -->
+
 ```bash
 pnpm install
 ```
 
 ### 2. Configurar el entorno
 
-Cree un archivo `.dev.vars`:
+Copia las variables de ejemplo. Configura una clave de prueba de Paystack y un secreto de Better Auth generado en `.dev.vars`.
 
-```env
-PAYSTACK_SECRET_KEY=sk_test_...
-BETTER_AUTH_SECRET=your-secret-key
-BETTER_AUTH_URL=http://localhost:3000
-VITE_BETTER_AUTH_URL=http://localhost:3000
+```bash
+cp .dev.vars.example .dev.vars
 ```
 
 ### 3. Ejecute el servidor de desarrollo

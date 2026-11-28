@@ -1,9 +1,4 @@
-import {
-  defineErrorCodes,
-  type AuthContext,
-  type BetterAuthPlugin,
-  type GenericEndpointContext,
-} from "better-auth";
+import { type AuthContext, type BetterAuthPlugin, type GenericEndpointContext } from "better-auth";
 import { APIError } from "better-auth/api";
 import { defu } from "defu";
 
@@ -56,15 +51,6 @@ declare module "better-auth" {
   }
 }
 
-const INTERNAL_ERROR_CODES: ReturnType<typeof defineErrorCodes> = defineErrorCodes(
-  Object.fromEntries(
-    Object.entries(PAYSTACK_ERROR_CODES).map(([key, value]) => [
-      key,
-      typeof value === "string" ? value : (value as { message: string }).message,
-    ]),
-  ),
-);
-
 /**
  * Must stay a `type` rather than an `interface`.
  *
@@ -109,7 +95,8 @@ interface PaystackPluginInitResult {
   };
 }
 
-type PaystackPluginInitContext = Pick<AuthContext, "hasPlugin" | "logger"> & {
+type PaystackPluginInitContext = Pick<AuthContext, "logger"> & {
+  options: Pick<AuthContext["options"], "plugins">;
   adapter: BillingStoreAdapter;
 };
 
@@ -125,7 +112,7 @@ type PaystackPluginInstance<O extends AnyPaystackOptions> = Omit<
   endpoints: PaystackPluginEndpoints;
   schema: ReturnType<typeof getSchema>;
   init: PaystackPluginInit;
-  $ERROR_CODES: typeof INTERNAL_ERROR_CODES;
+  $ERROR_CODES: typeof PAYSTACK_ERROR_CODES;
   options: NoInfer<O>;
 };
 
@@ -174,7 +161,8 @@ const createPaystackPlugin = <
     },
     schema: getSchema(options),
     init: ((ctx: PaystackPluginInitContext) => {
-      const organizationPluginAvailable = ctx.hasPlugin("organization");
+      const organizationPluginAvailable =
+        ctx.options.plugins?.some((plugin) => plugin.id === "organization") === true;
       if (options.organization?.enabled === true && !organizationPluginAvailable) {
         ctx.logger.error(
           "Paystack organization billing is enabled, but the Better Auth organization plugin was not found. Organization billing hooks will be skipped.",
@@ -569,9 +557,9 @@ const createPaystackPlugin = <
         },
       };
     }) as PaystackPluginInit,
-    $ERROR_CODES: INTERNAL_ERROR_CODES,
+    $ERROR_CODES: PAYSTACK_ERROR_CODES,
     options: options,
-  } satisfies BetterAuthPlugin;
+  } satisfies BetterAuthPlugin & { version: typeof PACKAGE_VERSION };
 };
 
 export const paystack: typeof createPaystackPlugin = createPaystackPlugin;

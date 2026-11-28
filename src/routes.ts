@@ -41,6 +41,7 @@ import {
   getAllowedSubscriptionChannels,
   hmacSha512Hex,
   PAYSTACK_ERROR_CODES,
+  PAYSTACK_ERROR_MESSAGES,
 } from "./route-modules/shared.ts";
 import {
   enableDisableBodySchema,
@@ -795,7 +796,7 @@ export const initializeTransaction = <P extends string = "/initialize-transactio
       ) {
         throw new APIError("BAD_REQUEST", {
           code: "EMAIL_VERIFICATION_REQUIRED",
-          message: PAYSTACK_ERROR_CODES.EMAIL_VERIFICATION_REQUIRED.message,
+          message: PAYSTACK_ERROR_MESSAGES.EMAIL_VERIFICATION_REQUIRED,
         });
       }
 
@@ -831,7 +832,7 @@ export const initializeTransaction = <P extends string = "/initialize-transactio
         if (plan === undefined || plan === null) {
           throw new APIError("BAD_REQUEST", {
             code: "SUBSCRIPTION_PLAN_NOT_FOUND",
-            message: PAYSTACK_ERROR_CODES.SUBSCRIPTION_PLAN_NOT_FOUND.message,
+            message: PAYSTACK_ERROR_MESSAGES.SUBSCRIPTION_PLAN_NOT_FOUND,
             status: 400,
           });
         }
@@ -959,7 +960,7 @@ export const initializeTransaction = <P extends string = "/initialize-transactio
           message:
             error instanceof Error
               ? error.message
-              : PAYSTACK_ERROR_CODES.FAILED_TO_INITIALIZE_TRANSACTION.message,
+              : PAYSTACK_ERROR_MESSAGES.FAILED_TO_INITIALIZE_TRANSACTION,
         });
       };
       const prepared = await (async () => {
@@ -1514,8 +1515,7 @@ export const verifyTransaction = <P extends string = "/verify-transaction">(
       if (!result.ok || result.data === null) {
         throw new APIError("BAD_REQUEST", {
           code: result.error?.code ?? "FAILED_TO_VERIFY_TRANSACTION",
-          message:
-            result.error?.message ?? PAYSTACK_ERROR_CODES.FAILED_TO_VERIFY_TRANSACTION.message,
+          message: result.error?.message ?? PAYSTACK_ERROR_MESSAGES.FAILED_TO_VERIFY_TRANSACTION,
           status: result.error?.status,
         });
       }
@@ -1831,7 +1831,7 @@ export const disablePaystackSubscription = <P extends string = "/disable-subscri
         const errorMessage =
           error instanceof Error
             ? error.message
-            : PAYSTACK_ERROR_CODES.FAILED_TO_DISABLE_SUBSCRIPTION.message;
+            : PAYSTACK_ERROR_MESSAGES.FAILED_TO_DISABLE_SUBSCRIPTION;
         throw new APIError("BAD_REQUEST", {
           code: "FAILED_TO_DISABLE_SUBSCRIPTION",
           message: errorMessage,
@@ -1957,7 +1957,7 @@ export const enablePaystackSubscription = <P extends string = "/enable-subscript
         const errorMessage =
           error instanceof Error
             ? error.message
-            : PAYSTACK_ERROR_CODES.FAILED_TO_ENABLE_SUBSCRIPTION.message;
+            : PAYSTACK_ERROR_MESSAGES.FAILED_TO_ENABLE_SUBSCRIPTION;
         throw new APIError("BAD_REQUEST", {
           code: "FAILED_TO_ENABLE_SUBSCRIPTION",
           message: errorMessage,

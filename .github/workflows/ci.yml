@@ -21,12 +21,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [22.23.3, 24.21.0]
+        node: [22.23.5, 24.22.3]
     env:
       NPM_CONFIG_OPTIONAL: "true"
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7.0.1
 
       - name: Select matrix runtime for Vite+
         env:
@@ -34,14 +34,19 @@ jobs:
         run: node -e 'require("node:fs").writeFileSync(".node-version", process.env.MATRIX_NODE_VERSION + "\n")'
 
       - name: Setup Vite+
-        uses: voidzero-dev/setup-vp@v1.20.0
+        uses: voidzero-dev/setup-vp@v1.22.0
         with:
           node-version: ${{ matrix.node }}
           cache: true
-          run-install: true
+          run-install: |
+            - args: ["--frozen-lockfile"]
 
       - name: Build package
         run: vp pack
+
+      - name: Test packed plugin across Better Auth versions
+        if: matrix.node == '22.23.5'
+        run: node scripts/test-compatibility.mjs 1.4.22 1.5.6 1.6.35 1.7.7 1.7.28
 
       - name: Check
         run: vp check
@@ -84,6 +89,10 @@ jobs:
 
       - name: TanStack example Wrangler dry-run
         run: vp -C examples/tanstack run wrangler:dry-run
+
+      - name: Verify npm create and the standalone starters
+        if: matrix.node == '22.23.5'
+        run: pnpm starter:check
 
   validate:
     name: Validate

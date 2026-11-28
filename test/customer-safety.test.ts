@@ -71,7 +71,7 @@ function setup(options: Record<string, unknown> = {}) {
   } as any);
   const hooks = plugin.init?.({
     adapter,
-    hasPlugin: () => true,
+    options: { plugins: [{ id: "organization" }] },
     logger,
   } as any).options.databaseHooks as any;
   return { adapter, client, hooks, logger, records };

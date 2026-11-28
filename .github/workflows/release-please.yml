@@ -31,7 +31,7 @@ jobs:
       - name: Create or update release
         id: release
         if: ${{ inputs.release_tag == '' }}
-        uses: googleapis/release-please-action@v4
+        uses: googleapis/release-please-action@v5.0.0
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
@@ -51,7 +51,7 @@ jobs:
 
       - name: Checkout release tag
         if: ${{ env.release_tag != '' }}
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           ref: ${{ env.release_tag }}
@@ -62,15 +62,15 @@ jobs:
 
       - name: Setup Node
         if: ${{ env.release_tag != '' }}
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7.1.0
         with:
-          node-version: "22.23.3"
+          node-version: "22.23.5"
           registry-url: "https://registry.npmjs.org"
           package-manager-cache: false
 
       - name: Install npm with trusted publishing support
         if: ${{ env.release_tag != '' }}
-        run: npm install --global npm@12.2.0
+        run: npm install --global npm@12.2.3
 
       - name: Install dependencies
         if: ${{ env.release_tag != '' }}
@@ -145,3 +145,76 @@ jobs:
       - name: Publish to npmjs with trusted publishing
         if: ${{ env.release_tag != '' && steps.npmjs.outputs.exists != 'true' }}
         run: npm publish "${{ steps.pack.outputs.tarball }}" --access public --provenance --tag latest
+
+      - name: Attach standalone starters
+        id: starters
+        if: ${{ env.release_tag != '' && hashFiles('scripts/export-starter.mjs') != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_NAME: ${{ steps.pack.outputs.package_name }}
+          RELEASE_TAG: ${{ env.release_tag }}
+          RELEASE_VERSION: ${{ env.release_version }}
+        run: |
+          set -euo pipefail
+          output="$(mktemp -d "$RUNNER_TEMP/starters.XXXXXX")"
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' > "$output/existing-assets"
+          for attempt in {1..12}; do
+            if npm view "$PACKAGE_NAME@$RELEASE_VERSION" version --registry https://registry.npmjs.org > /dev/null 2>&1; then
+              break
+            fi
+            if [[ "$attempt" == 12 ]]; then
+              echo "::error ::$PACKAGE_NAME@$RELEASE_VERSION is unavailable on npm."
+              exit 1
+            fi
+            sleep 10
+          done
+          for demo in tanstack nextjs hono; do
+            archive="$demo-starter.tar.gz"
+            if grep -Fxq "$archive" "$output/existing-assets"; then
+              gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$archive" --dir "$output"
+              continue
+            fi
+            folder="$demo-starter"
+            pnpm starter:export "$demo" "$output/$folder"
+            pnpm --dir "$output/$folder" install --lockfile-only --strict-peer-dependencies
+            tar -czf "$output/$archive" -C "$output" "$folder"
+            gh release upload "$RELEASE_TAG" "$output/$archive" --repo "$GITHUB_REPOSITORY"
+          done
+          echo "directory=$output" >> "$GITHUB_OUTPUT"
+
+      - name: Attach npm creator
+        id: creator
+        if: ${{ env.release_tag != '' && steps.starters.outputs.directory != '' && hashFiles('scripts/pack-creator.mjs') != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STARTER_DIRECTORY: ${{ steps.starters.outputs.directory }}
+          RELEASE_TAG: ${{ env.release_tag }}
+          RELEASE_VERSION: ${{ env.release_version }}
+        run: |
+          set -euo pipefail
+          name="$(node -p "require('./packages/create/package.json').name")"
+          archive="$name-$RELEASE_VERSION.tgz"
+          if grep -Fxq "$archive" "$STARTER_DIRECTORY/existing-assets"; then
+            gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$archive" --dir "$STARTER_DIRECTORY"
+          else
+            pnpm creator:pack "$STARTER_DIRECTORY" "$STARTER_DIRECTORY"
+            gh release upload "$RELEASE_TAG" "$STARTER_DIRECTORY/$archive" --repo "$GITHUB_REPOSITORY"
+          fi
+          echo "tarball=$STARTER_DIRECTORY/$archive" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - name: Publish the creator to npm
+        if: ${{ steps.creator.outputs.tarball != '' && vars.NPM_CREATOR_TRUSTED_PUBLISHING == 'true' }}
+        shell: bash
+        env:
+          CREATOR_TARBALL: ${{ steps.creator.outputs.tarball }}
+          CREATOR_NAME: ${{ steps.creator.outputs.name }}
+          RELEASE_VERSION: ${{ env.release_version }}
+        run: |
+          if npm view "$CREATOR_NAME@$RELEASE_VERSION" version --registry https://registry.npmjs.org > /dev/null 2>&1; then
+            echo "$CREATOR_NAME@$RELEASE_VERSION is already on npm."
+          else
+            npm publish "$CREATOR_TARBALL" --access public --provenance --tag latest
+          fi

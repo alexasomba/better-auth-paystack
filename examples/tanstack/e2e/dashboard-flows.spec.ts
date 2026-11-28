@@ -65,7 +65,7 @@ test.describe("TanStack example dashboard flows", () => {
     await expect
       .poll(() => subscriptionInitializePayload)
       .toMatchObject({
-        callbackURL: "http://localhost:3000/billing/paystack/callback",
+        callbackURL: new URL("/billing/paystack/callback", page.url()).href,
         quantity: 5,
       });
 
@@ -96,7 +96,7 @@ test.describe("TanStack example dashboard flows", () => {
     await expect
       .poll(() => productInitializePayload)
       .toMatchObject({
-        callbackURL: "http://localhost:3000/billing/paystack/callback",
+        callbackURL: new URL("/billing/paystack/callback", page.url()).href,
       });
     expect(productInitializePayload).toEqual(
       expect.objectContaining({ product: expect.any(String) }),

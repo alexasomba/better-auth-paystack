@@ -75,19 +75,20 @@
     "lint": "vp lint src",
     "lint:package": "publint run --strict",
     "lint:types": "node scripts/lint-types-packed.mjs",
-    "typecheck:nextjs": "tsc6 -p examples/nextjs/tsconfig.json --noEmit",
-    "typecheck": "tsc6 -p tsconfig.json --noEmit",
-    "skills:install": "skills-npm --cwd examples/tanstack --yes --force",
-    "skills:dry-run": "skills-npm --cwd examples/tanstack --dry-run --yes --agents universal --force"
+    "typecheck:nextjs": "vp -C examples/nextjs run typecheck",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "starter:export": "node scripts/export-starter.mjs",
+    "starter:check": "node scripts/check-starters.mjs",
+    "creator:pack": "node scripts/pack-creator.mjs"
   },
   "dependencies": {
     "@alexasomba/paystack-node": "catalog:",
+    "@better-fetch/fetch": "catalog:",
     "defu": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
-    "@better-fetch/fetch": "catalog:",
     "@commitlint/cli": "catalog:",
     "@commitlint/config-conventional": "catalog:",
     "@tanstack/intent": "catalog:",
@@ -95,20 +96,16 @@
     "@vitest/coverage-v8": "catalog:",
     "better-auth": "catalog:",
     "publint": "catalog:",
-    "skills-npm": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "better-auth": "catalog:"
-  },
-  "optionalDependencies": {
-    "@rollup/rollup-linux-x64-gnu": "catalog:"
+    "better-auth": ">=1.4.22 <2"
   },
   "engines": {
     "node": ">=22.0.0"
   },
-  "packageManager": "pnpm@12.11.2"
+  "packageManager": "pnpm@12.23.0"
 }

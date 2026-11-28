@@ -73,8 +73,8 @@ const routes = app
       { "Content-Type": "application/linkset+json; charset=utf-8" },
     ),
   )
-  .all("/api/auth/*", (c) => {
-    const auth = createAuth(c.req.raw, c.env);
+  .all("/api/auth/*", async (c) => {
+    const auth = await createAuth(c.req.raw, c.env);
     return auth.handler(c.req.raw);
   })
   .post("/api/billing", async (c) => {
@@ -84,7 +84,7 @@ const routes = app
         return c.json({ error: "Invalid billing action" }, 400);
       }
 
-      const auth = createAuth(c.req.raw, c.env);
+      const auth = await createAuth(c.req.raw, c.env);
       if (body.action === "verify") {
         if (typeof body.reference !== "string" || body.reference === "") {
           return c.json({ error: "A transaction reference is required" }, 400);
@@ -102,7 +102,7 @@ const routes = app
         return c.json({ error: "You must be signed in to run this billing operation." }, 401);
       }
 
-      const ctx = { context: auth.$context } as unknown as GenericEndpointContext;
+      const ctx = { context: await auth.$context } as unknown as GenericEndpointContext;
       const options = createPaystackOptions(c.env);
       if (body.action === "sync-products") {
         return c.json(await syncPaystackProducts(ctx, options));

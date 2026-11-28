@@ -8,12 +8,7 @@ const config: UserConfig = defineConfig({
   },
   fmt: {
     // Release Please serializes these files and owns their formatting.
-    ignorePatterns: [
-      ".worktrees/**",
-      "CHANGELOG.md",
-      "_artifacts/skill_tree.yaml",
-      "**/routeTree.gen.ts",
-    ],
+    ignorePatterns: [".worktrees/**", "CHANGELOG.md", "**/routeTree.gen.ts"],
     endOfLine: "lf",
     semi: true,
     singleQuote: false,

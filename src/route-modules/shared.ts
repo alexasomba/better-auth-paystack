@@ -1,19 +1,8 @@
 import { defineErrorCodes } from "better-auth";
-import type { RawError } from "better-auth";
 
 import type { AnyPaystackOptions, PaystackCheckoutChannel } from "../types.ts";
 
-export const PAYSTACK_ERROR_CODES: {
-  SUBSCRIPTION_NOT_FOUND: RawError<"SUBSCRIPTION_NOT_FOUND">;
-  SUBSCRIPTION_PLAN_NOT_FOUND: RawError<"SUBSCRIPTION_PLAN_NOT_FOUND">;
-  UNABLE_TO_CREATE_CUSTOMER: RawError<"UNABLE_TO_CREATE_CUSTOMER">;
-  FAILED_TO_INITIALIZE_TRANSACTION: RawError<"FAILED_TO_INITIALIZE_TRANSACTION">;
-  FAILED_TO_VERIFY_TRANSACTION: RawError<"FAILED_TO_VERIFY_TRANSACTION">;
-  FAILED_TO_DISABLE_SUBSCRIPTION: RawError<"FAILED_TO_DISABLE_SUBSCRIPTION">;
-  FAILED_TO_ENABLE_SUBSCRIPTION: RawError<"FAILED_TO_ENABLE_SUBSCRIPTION">;
-  EMAIL_VERIFICATION_REQUIRED: RawError<"EMAIL_VERIFICATION_REQUIRED">;
-  SUBSCRIPTION_PAYMENT_CHANNEL_NOT_ALLOWED: RawError<"SUBSCRIPTION_PAYMENT_CHANNEL_NOT_ALLOWED">;
-} = defineErrorCodes({
+export const PAYSTACK_ERROR_MESSAGES = {
   SUBSCRIPTION_NOT_FOUND: "Subscription not found",
   SUBSCRIPTION_PLAN_NOT_FOUND: "Subscription plan not found",
   UNABLE_TO_CREATE_CUSTOMER: "Unable to create customer",
@@ -24,7 +13,10 @@ export const PAYSTACK_ERROR_CODES: {
   EMAIL_VERIFICATION_REQUIRED: "Email verification is required before you can subscribe to a plan",
   SUBSCRIPTION_PAYMENT_CHANNEL_NOT_ALLOWED:
     "This subscription only supports specific payment channels",
-});
+};
+
+export const PAYSTACK_ERROR_CODES: ReturnType<typeof defineErrorCodes> =
+  defineErrorCodes(PAYSTACK_ERROR_MESSAGES);
 
 export function getAllowedSubscriptionChannels(
   options: AnyPaystackOptions,

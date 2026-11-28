@@ -9,24 +9,9 @@ import {
   type PaystackOptions,
 } from "better-auth-paystack";
 import { memoryAdapter } from "better-auth/adapters/memory";
+import { getAuthTables } from "better-auth/db";
 import { anonymous, organization, admin } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
-
-export const data: Record<string, unknown[]> = {
-  user: [],
-  session: [],
-  verification: [],
-  account: [],
-  subscription: [],
-  paystackTransaction: [],
-  paystackProduct: [],
-  organization: [],
-  member: [],
-  invitation: [],
-  paystackPlan: [],
-};
-
-const memory = memoryAdapter(data);
 
 const baseURL =
   process.env.BETTER_AUTH_URL ?? process.env.VITE_BETTER_AUTH_URL ?? "http://localhost:3000";
@@ -147,9 +132,8 @@ export const paystackOptions =
       } satisfies PaystackOptions)
     : null;
 
-export const auth = betterAuth({
+const authOptions = {
   baseURL,
-  database: memory,
   emailAndPassword: { enabled: true },
   plugins: [
     anonymous(),
@@ -236,4 +220,13 @@ export const auth = betterAuth({
     dash(),
     tanstackStartCookies(), // make sure this is the last plugin in the array
   ],
-});
+};
+
+export const data = Object.fromEntries(
+  Object.values(getAuthTables(authOptions)).map(({ modelName }): [string, unknown[]] => [
+    modelName,
+    [],
+  ]),
+);
+
+export const auth = betterAuth({ ...authOptions, database: memoryAdapter(data) });

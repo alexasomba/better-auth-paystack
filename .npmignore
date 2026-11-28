@@ -1,6 +1,4 @@
 # Keep dev-only content out of the published package.
-# Note: the root `package.json` already uses `files: ["dist"]`,
-# this is just a safety net.
 
 examples/
 
