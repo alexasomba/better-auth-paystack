@@ -4,6 +4,19 @@
 
 - publish the npmjs package through the official npm provenance path
 
+## [4.0.1](https://github.com/alexasomba/better-auth-paystack/compare/v4.0.0...v4.0.1) (2026-11-28)
+
+
+### Miscellaneous Chores
+
+* add contributor tooling and Docker demo ([#227](https://github.com/alexasomba/better-auth-paystack/issues/227)) ([447eb32](https://github.com/alexasomba/better-auth-paystack/commit/447eb32d7e8436822a057cce66c1a8d26c3d3c75))
+* **starters:** trim optional TanStack integrations ([#224](https://github.com/alexasomba/better-auth-paystack/issues/224)) ([35d3dc8](https://github.com/alexasomba/better-auth-paystack/commit/35d3dc8df7d9a3df5aba87799433ad286ed23ec4))
+
+
+### Documentation
+
+* **skills:** improve Paystack skill discovery ([#226](https://github.com/alexasomba/better-auth-paystack/issues/226)) ([b0370e4](https://github.com/alexasomba/better-auth-paystack/commit/b0370e45de61fcca79c4668b401bf6434c44318b))
+
 ## [4.0.0](https://github.com/alexasomba/better-auth-paystack/compare/v3.5.6...v4.0.0) (2026-11-28)
 
 
