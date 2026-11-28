@@ -49,3 +49,5 @@ GEMINI.md
 **/.agents/skills/pnpm-*
 **/skills/npm-*
 .vitest/
+
+.env.docker
