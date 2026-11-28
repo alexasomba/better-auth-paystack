@@ -1,7 +1,7 @@
 ---
 name: paystack-local-subscriptions
 description: >-
-  Manage local subscriptions in better-auth-paystack. Use for saved payment authorizations, server renewal jobs, seat changes, mid-cycle proration, pending plans, and local-versus-Paystack-managed billing.
+  Run app-managed Paystack recurring payments in Better Auth. Use for saved authorizations, renewal jobs, seat changes, mid-cycle proration, and scheduled plan changes.
 license: MIT
 metadata:
   library: better-auth-paystack
@@ -10,7 +10,7 @@ metadata:
     Implement, debug, or test local-managed subscription behavior in better-auth-paystack. Use for local plans without planCode, saved authorization renewal, chargeSubscriptionRenewal, seat billing, prorateAndCharge, pendingPlan, LOC_ subscription codes, trial transitions, schedule-at-period-end upgrades, and Paystack-managed vs local-managed behavior.
 ---
 
-# Paystack local subscriptions
+# Paystack recurring payments and local subscription renewals
 
 Use a plan without `planCode` for recurring billing controlled by your app. Configure amount, currency, and interval server-side. Verification or webhook reconciliation stores any reusable authorization in the encrypted payment-credential record.
 

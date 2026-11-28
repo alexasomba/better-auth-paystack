@@ -1,7 +1,7 @@
 ---
 name: paystack-catalog-limits
 description: >-
-  Configure products, plans, free trials, seat pricing, subscription groups, and resource limits in better-auth-paystack. Use for catalog sync, planCode, freeTrial, seatAmount, limits, or getOrganizationEntitlements.
+  Configure the Paystack billing catalog in Better Auth. Use for products, plan codes, free trials, seat pricing, catalog sync, and resource entitlements.
 license: MIT
 metadata:
   library: better-auth-paystack
@@ -10,7 +10,9 @@ metadata:
     Configure products, Paystack-native plans, local-managed plans, free trials, seat billing, resource limits, and catalog sync in better-auth-paystack. Use when tasks mention planCode, freeTrial, trial eligibility, seatAmount, seatPlanCode, limits, products, syncPaystackProducts, or syncPaystackPlans.
 ---
 
-# Paystack catalog and limits
+# Paystack products, plans, trials, and seat limits in Better Auth
+
+Define what customers can buy, how recurring plans are priced, and which features or limits a subscription grants.
 
 - Define one-time items under `products.products` and recurring plans under `subscription.plans`. Use unique names and integer amounts in the currency's minor units. Set `price` for products and `amount` for local plans. Set a Paystack `planCode` for provider-managed plans. Set amount, currency, and interval for local plans.
 - Use `seatAmount` for local per-seat pricing. Set explicit `limits` and `features` on plans. A reference can have one active or trialing subscription per normalized group. Plans without a group share the default group.
