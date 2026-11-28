@@ -1,120 +1,31 @@
 ---
 name: paystack-client-api
-description: >
-  Modify or use the better-auth-paystack browser client API. Use for paystackClient(), authClient.paystack, authClient.transaction, authClient.subscription, initializeTransaction, verifyTransaction, listTransactions, listSubscriptions, listProducts, listPlans, subscription billingPortal/manageLink, cancel/restore methods, BetterFetch throw option return types, and legacy disable/enable aliases.
-type: core
-library: "better-auth-paystack"
-library_version: "3.5.6" # x-release-please-version
-license: "MIT"
-compatibility: "Node.js >=22.0.0; better-auth ^1.6.9; @alexasomba/paystack-node 1.12.x; better-auth-paystack >=3.0.0 <4.0.0"
-sources:
-  - "alexasomba/better-auth-paystack:src/client.ts"
-  - "alexasomba/better-auth-paystack:src/routes.ts"
-  - "alexasomba/better-auth-paystack:test/typesafety.test.ts"
-  - "alexasomba/better-auth-paystack:examples/tanstack/src/lib/paystack-client.ts"
+description: >-
+  Call or type the better-auth-paystack browser client. Use for transaction.initialize, verify and list, subscription actions, catalog methods, fetch errors, and the PaystackInitializeResult union.
+license: MIT
+metadata:
+  library: better-auth-paystack
+  library_version: "3.5.6" # x-release-please-version
+  purpose: >-
+    Modify or use the better-auth-paystack browser client API. Use for paystackClient(), authClient.paystack, authClient.transaction, authClient.subscription, initializeTransaction, verifyTransaction, listTransactions, listSubscriptions, listProducts, listPlans, subscription billingPortal/manageLink, cancel/restore methods, BetterFetch throw option return types, and legacy disable/enable aliases.
 ---
 
-## Client Contract
+# Paystack client calls
 
-Install the browser plugin from the client entrypoint:
+Register `paystackClient()` from `better-auth-paystack/client`. Call these methods on the Better Auth client:
 
-```ts
-import { paystackClient } from "better-auth-paystack/client";
-import { createAuthClient } from "better-auth/client";
+| Method                                                               | Input or purpose                                                          |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `transaction.initialize`                                             | `{ product, callbackURL }` for a fixed purchase                           |
+| `transaction.verify`                                                 | `{ reference }` from the checkout callback                                |
+| `transaction.list` and `subscription.list`                           | Optional `{ query: { referenceId } }` for organization scope              |
+| `subscription.create` and `subscription.upgrade`                     | `{ plan, callbackURL }`, optionally with `referenceId` or seat `quantity` |
+| `subscription.cancel`                                                | `{ subscriptionCode, atPeriodEnd? }`                                      |
+| `subscription.restore` and `subscription.billingPortal`              | `{ subscriptionCode }`                                                    |
+| `paystack.config`, `paystack.listProducts`, and `paystack.listPlans` | Public-facing catalog and plugin configuration                            |
 
-export const authClient = createAuthClient({
-  plugins: [paystackClient({ subscription: true })],
-});
-```
+Read the Better Auth `{ data, error }` result, or use the supported fetch option `{ throw: true }` for rejection. For initialization, check `data.kind` before reading `url`, `reference`, or `accessCode`. The `scheduled` and `prorated` variants provide no checkout URL.
 
-The plugin exposes three public surfaces:
+Use provider checkout redirects, or pass a checkout's `accessCode` to the optional `@alexasomba/paystack-inline` SDK. A checkout callback still needs transaction verification. Paystack server credentials and trusted operations belong in server modules.
 
-- `authClient.paystack`: top-level Paystack actions
-- `authClient.transaction`: transaction namespace
-- `authClient.subscription`: subscription namespace
-
-`authClient.paystack.paystack` points back to the same actions object for compatibility.
-
-## Core Patterns
-
-### Prefer stable names in examples
-
-Use these methods in new examples and application code:
-
-```ts
-await authClient.paystack.config();
-await authClient.paystack.listProducts();
-await authClient.paystack.listPlans();
-await authClient.paystack.initializeTransaction({ amount: 500_000 });
-await authClient.paystack.verifyTransaction({ reference: "REF" });
-await authClient.paystack.listTransactions();
-
-await authClient.transaction.initialize({ amount: 500_000 });
-await authClient.transaction.verify({ reference: "REF" });
-await authClient.transaction.list();
-
-await authClient.subscription.create({ plan: "starter" });
-await authClient.subscription.upgrade({ plan: "team" });
-await authClient.subscription.list();
-await authClient.subscription.billingPortal({ subscriptionCode: "SUB_code" });
-await authClient.subscription.cancel({
-  subscriptionCode: "SUB_code",
-  atPeriodEnd: true,
-});
-await authClient.subscription.restore({ subscriptionCode: "SUB_code" });
-```
-
-`subscription.manageLink` is an alias for `subscription.billingPortal`.
-
-### Preserve legacy aliases
-
-`subscription.disable` maps to `subscription.cancel`.
-`subscription.enable` maps to `subscription.restore`.
-
-Keep these aliases for migration compatibility, but do not introduce them in new examples.
-
-### Respect BetterFetch return typing
-
-Methods use `FetchResult<T, O>`:
-
-- with `{ throw: true }`, the promise resolves to `T`
-- without `{ throw: true }`, the promise resolves to `BetterFetchResponse<T>`
-
-When changing method signatures, update both the interface and implementation, then run type tests.
-
-## Common Mistakes
-
-### Using old `getConfig`
-
-The stable method is `authClient.paystack.config()`. Do not add new examples that call
-`authClient.paystack.getConfig()`.
-
-### Passing query data in the body for list endpoints
-
-List endpoints use GET with query data:
-
-```ts
-await authClient.subscription.list({ query: { referenceId: "org_123" } });
-await authClient.transaction.list({ query: { referenceId: "org_123" } });
-```
-
-### Importing the server package in browser code
-
-Browser code should import only `better-auth-paystack/client`. Server helpers such as
-`syncPaystackPlans` and `chargeSubscriptionRenewal` belong in server functions, cron jobs, or trusted
-routes.
-
-## Verification
-
-Run these after client API changes:
-
-```bash
-vp test test/typesafety.test.ts
-vp test test/paystack.test.ts
-```
-
-Run TanStack example tests when examples or client usage are changed:
-
-```bash
-pnpm --filter ./examples/tanstack test
-```
+See [client method definitions](https://github.com/alexasomba/better-auth-paystack/blob/main/src/client.ts) and [billing flows](../paystack-billing-flows/SKILL.md).

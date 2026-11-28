@@ -76,9 +76,7 @@
     "lint:package": "publint run --strict",
     "lint:types": "node scripts/lint-types-packed.mjs",
     "typecheck:nextjs": "tsc6 -p examples/nextjs/tsconfig.json --noEmit",
-    "typecheck": "tsc6 -p tsconfig.json --noEmit",
-    "skills:install": "skills-npm --cwd examples/tanstack --yes --force",
-    "skills:dry-run": "skills-npm --cwd examples/tanstack --dry-run --yes --agents universal --force"
+    "typecheck": "tsc6 -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@alexasomba/paystack-node": "catalog:",
@@ -95,7 +93,6 @@
     "@vitest/coverage-v8": "catalog:",
     "better-auth": "catalog:",
     "publint": "catalog:",
-    "skills-npm": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:",

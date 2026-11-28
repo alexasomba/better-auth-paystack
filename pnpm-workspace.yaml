@@ -56,7 +56,6 @@ catalog:
   "publint": "^0.3.25"
   "react": "^19.3.0"
   "react-dom": "^19.3.0"
-  "skills-npm": "^4.0.0"
   "tailwind-merge": "^3.7.0"
   "tailwindcss": "^4.3.3"
   "tsx": "^4.23.15"

@@ -18,16 +18,6 @@
           "path": "src/version.ts"
         },
         {
-          "type": "yaml",
-          "path": "_artifacts/domain_map.yaml",
-          "jsonpath": "$.library.version"
-        },
-        {
-          "type": "yaml",
-          "path": "_artifacts/skill_tree.yaml",
-          "jsonpath": "$.library.version"
-        },
-        {
           "type": "generic",
           "path": "skills/better-auth-paystack-setup/SKILL.md"
         },

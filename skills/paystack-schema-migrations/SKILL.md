@@ -1,94 +1,28 @@
 ---
 name: paystack-schema-migrations
-description: >
-  Modify or review better-auth-paystack database schema behavior. Use for paystackProduct, paystackPlan, paystackTransaction, subscription, user.paystackCustomerCode, organization.paystackCustomerCode/email, Better Auth schema overrides, mergeSchema behavior, migrations, indexes, unique fields, and backward-compatible table or field changes.
-type: core
-library: "better-auth-paystack"
-library_version: "3.5.6" # x-release-please-version
-license: "MIT"
-compatibility: "Node.js >=22.0.0; better-auth ^1.6.9; @alexasomba/paystack-node 1.12.x; better-auth-paystack >=3.0.0 <4.0.0"
-sources:
-  - "alexasomba/better-auth-paystack:src/schema.ts"
-  - "alexasomba/better-auth-paystack:src/types.ts"
-  - "alexasomba/better-auth-paystack:test/paystack.test.ts"
-  - "alexasomba/better-auth-paystack:test/typesafety.test.ts"
+description: >-
+  Generate or migrate the Better Auth schema for better-auth-paystack. Use for the old scoped package, legacy subscription or customer records, encrypted credentials, provider-owned tables, and migratePaystackSubscriptionSchema.
+license: MIT
+metadata:
+  library: better-auth-paystack
+  library_version: "3.5.6" # x-release-please-version
+  purpose: >-
+    Modify or review better-auth-paystack database schema behavior. Use for paystackProduct, paystackPlan, paystackTransaction, subscription, user.paystackCustomerCode, organization.paystackCustomerCode/email, Better Auth schema overrides, mergeSchema behavior, migrations, indexes, unique fields, and backward-compatible table or field changes.
 ---
 
-## Schema Contract
+# Paystack schema and migration
 
-The plugin contributes Better Auth schema through `getSchema(options)`.
+Generate and apply the Better Auth schema using the app's configured database adapter and plugin options. See the [Better Auth CLI guide](https://www.better-auth.com/docs/concepts/cli).
 
-Always included:
+The default provider models are `paystackCustomer`, `paystackPaymentCredential`, `paystackTransaction`, `paystackProduct`, `paystackPlan`, and `paystackWebhookEvent`. Enabling subscriptions adds `paystackSubscription`. Enabling organization billing also adds an optional `organization.email` field. Customer associations live in `paystackCustomer` and credential ciphertext lives in `paystackPaymentCredential`. Review the [schema](https://github.com/alexasomba/better-auth-paystack/blob/main/src/schema.ts) for model or field mappings.
 
-- `user.paystackCustomerCode`
-- `paystackTransaction`
-- `paystackProduct`
-- `paystackPlan`
+For an existing installation with legacy billing data:
 
-Included when `subscription.enabled` is true:
+1. Back up the data. Replace `@alexasomba/better-auth-paystack` and its `/client` imports with the unscoped package if needed.
+2. Apply an additive schema migration. Keep the old subscription records and customer code columns available for the copy.
+3. Run `migratePaystackSubscriptionSchema(ctx, options)` from a trusted server job with the configured Paystack options and a Better Auth endpoint context.
+4. Review the migrated, skipped, and failed counts. Retry partial failures and verify checkout, verification, and renewals against the new records before retiring the legacy schema.
 
-- `subscription`
+Configure a stable server-only `credentialEncryptionKey`, typically loaded from `PAYSTACK_CREDENTIAL_ENCRYPTION_KEY`. The API secret is a compatibility fallback. Preserve access to the original encryption key until credential rotation or re-encryption is complete.
 
-Included when `organization.enabled` is true:
-
-- `organization.paystackCustomerCode`
-- `organization.email`
-
-Product and plan tables are intentionally always present. Do not make them optional in a
-compatibility-preserving release.
-
-## Core Patterns
-
-### Use schema overrides only for Better Auth-supported customization
-
-Consumers can pass `options.schema` and the plugin merges it with the default schema via
-`mergeSchema`. Use this for model/field naming and migration metadata, not for removing core billing
-state.
-
-When subscriptions are disabled, `getSchema` strips a user-provided `subscription` override before
-merging so the subscription model is not reintroduced accidentally.
-
-### Preserve field compatibility
-
-Schema changes affect persisted billing state. Treat these as migration-sensitive:
-
-- changing required fields
-- changing uniqueness or indexes
-- renaming `paystack*` identity fields
-- changing transaction `reference` uniqueness
-- changing subscription `paystackSubscriptionCode` uniqueness
-- changing product/plan `paystackId` or `planCode` uniqueness
-
-Prefer additive optional fields in minor releases. Required field changes need clear migrations and
-major-version scrutiny.
-
-### Keep TypeScript schema exports aligned
-
-`PaystackPluginSchema`, individual schema exports, and `PaystackOptions["schema"]` should stay in
-sync. If a field is added to a schema table, update the corresponding TypeScript table type in
-`src/schema.ts`.
-
-## Common Mistakes
-
-### Removing catalog tables when products are unused
-
-The package supports catalog sync and discovery. `paystackProduct` and `paystackPlan` remain part of
-the plugin schema even if a specific app only uses subscriptions or only uses transactions.
-
-### Reintroducing subscription schema when subscriptions are disabled
-
-Keep the guard in `getSchema` that removes `options.schema.subscription` unless
-`subscription.enabled` is true.
-
-### Forgetting organization schema conditions
-
-Organization billing fields should only be added when `organization.enabled` is true.
-
-## Verification
-
-Run schema and type tests after schema changes:
-
-```bash
-vp test test/paystack.test.ts test/typesafety.test.ts
-vp check
-```
+See the [migration implementation](https://github.com/alexasomba/better-auth-paystack/blob/main/src/migrations.ts) and [migration tests](https://github.com/alexasomba/better-auth-paystack/blob/main/test/schema-migration.test.ts).
