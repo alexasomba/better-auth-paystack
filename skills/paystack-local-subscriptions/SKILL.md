@@ -5,7 +5,7 @@ description: >-
 license: MIT
 metadata:
   library: better-auth-paystack
-  library_version: "3.5.6" # x-release-please-version
+  library_version: "4.0.0" # x-release-please-version
   purpose: >-
     Implement, debug, or test local-managed subscription behavior in better-auth-paystack. Use for local plans without planCode, saved authorization renewal, chargeSubscriptionRenewal, seat billing, prorateAndCharge, pendingPlan, LOC_ subscription codes, trial transitions, schedule-at-period-end upgrades, and Paystack-managed vs local-managed behavior.
 ---

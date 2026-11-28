@@ -5,7 +5,7 @@ description: >-
 license: MIT
 metadata:
   library: better-auth-paystack
-  library_version: "3.5.6" # x-release-please-version
+  library_version: "4.0.0" # x-release-please-version
   purpose: >-
     Integrate better-auth-paystack in TanStack Start. Use for Better Auth API routes, tanstackStartCookies(), server functions, getRequestHeaders(), authClient Paystack actions, admin billing server functions, and Cloudflare Workers deployment.
 ---

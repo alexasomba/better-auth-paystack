@@ -4,6 +4,17 @@
 
 - publish the npmjs package through the official npm provenance path
 
+## [4.0.0](https://github.com/alexasomba/better-auth-paystack/compare/v3.5.6...v4.0.0) (2026-11-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* verify timestamped Paystack webhook signatures ([#222](https://github.com/alexasomba/better-auth-paystack/issues/222))
+
+### Features
+
+* verify timestamped Paystack webhook signatures ([#222](https://github.com/alexasomba/better-auth-paystack/issues/222)) ([4b98051](https://github.com/alexasomba/better-auth-paystack/commit/4b980519bc8211e8d58eae2005673e15f2b2cfd1))
+
 ## [3.5.6](https://github.com/alexasomba/better-auth-paystack/compare/v3.5.5...v3.5.6) (2026-10-17)
 
 
