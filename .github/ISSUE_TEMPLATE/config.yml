@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Read the documentation
+    url: https://github.com/alexasomba/better-auth-paystack#readme
+    about: See setup, supported Better Auth versions, and starter commands.
+  - name: Report a security vulnerability privately
+    url: https://github.com/alexasomba/better-auth-paystack/security/advisories/new
+    about: Use private reporting for vulnerabilities and sensitive evidence.
+  - name: Ask a usage question
+    url: https://github.com/alexasomba/better-auth-paystack/discussions
+    about: Ask about setup or share ideas with other users.
