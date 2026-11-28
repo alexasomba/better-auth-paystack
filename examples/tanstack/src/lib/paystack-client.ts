@@ -7,7 +7,7 @@ interface BetterAuthPaystackClient {
   subscription: PaystackClientActions["subscription"];
 }
 
-const billingAuthClient = authClient as typeof authClient & BetterAuthPaystackClient;
+const billingAuthClient: BetterAuthPaystackClient = authClient;
 
 export const paystackActions = billingAuthClient.paystack;
 export const subscriptionActions = billingAuthClient.subscription;

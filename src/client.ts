@@ -1,4 +1,4 @@
-import type { BetterFetchResponse, BetterFetchOption } from "@better-fetch/fetch";
+import type { BetterFetchResponse } from "@better-fetch/fetch";
 import type { BetterAuthClientPlugin } from "better-auth/client";
 
 import type { paystack as paystackServer } from "./index.ts";
@@ -18,10 +18,13 @@ export { parsePaystackMetadata } from "./metadata.ts";
 export type { PaystackMetadata } from "./metadata.ts";
 export type { PaystackTransaction } from "./types.ts";
 
+type AuthFetch = Parameters<NonNullable<BetterAuthClientPlugin["getActions"]>>[0];
+type PaystackFetchOptions = NonNullable<Parameters<AuthFetch>[1]>;
+
 /**
  * Helper type to handle the conditional return type based on 'throw' option.
  */
-export type FetchResult<T, O extends BetterFetchOption | undefined> = O extends { throw: true }
+export type FetchResult<T, O extends PaystackFetchOptions | undefined> = O extends { throw: true }
   ? T
   : BetterFetchResponse<T>;
 
@@ -32,7 +35,7 @@ export interface PaystackActions {
   /**
    * Initialize a transaction.
    */
-  initializeTransaction: <O extends BetterFetchOption | undefined = undefined>(
+  initializeTransaction: <O extends PaystackFetchOptions | undefined = undefined>(
     data: Record<string, unknown> & {
       callbackUrl?: string;
       callbackURL?: string;
@@ -46,7 +49,7 @@ export interface PaystackActions {
   /**
    * Verify a transaction by reference.
    */
-  verifyTransaction: <O extends BetterFetchOption | undefined = undefined>(
+  verifyTransaction: <O extends PaystackFetchOptions | undefined = undefined>(
     data: { reference: string },
     options?: O,
   ) => Promise<
@@ -62,21 +65,21 @@ export interface PaystackActions {
   /**
    * List transactions for the current user/reference.
    */
-  listTransactions: <O extends BetterFetchOption | undefined = undefined>(
+  listTransactions: <O extends PaystackFetchOptions | undefined = undefined>(
     data?: { query?: Record<string, unknown> },
     options?: O,
   ) => Promise<FetchResult<{ transactions: PaystackTransaction[] }, O>>;
   /**
    * List subscriptions for the current user/reference.
    */
-  listSubscriptions: <O extends BetterFetchOption | undefined = undefined>(
+  listSubscriptions: <O extends PaystackFetchOptions | undefined = undefined>(
     data?: { query?: Record<string, unknown> },
     options?: O,
   ) => Promise<FetchResult<{ subscriptions: Subscription[] }, O>>;
   /**
    * Get a manage link/billing portal link for a subscription.
    */
-  getSubscriptionManageLink: <O extends BetterFetchOption | undefined = undefined>(
+  getSubscriptionManageLink: <O extends PaystackFetchOptions | undefined = undefined>(
     data: { subscriptionCode: string },
     options?: O,
   ) => Promise<FetchResult<{ link: string }, O>>;
@@ -87,13 +90,13 @@ export interface PaystackActions {
   /**
    * List available products.
    */
-  listProducts: <O extends BetterFetchOption | undefined = undefined>(
+  listProducts: <O extends PaystackFetchOptions | undefined = undefined>(
     options?: O,
   ) => Promise<FetchResult<{ products: PaystackProduct[] }, O>>;
   /**
    * List available plans.
    */
-  listPlans: <O extends BetterFetchOption | undefined = undefined>(
+  listPlans: <O extends PaystackFetchOptions | undefined = undefined>(
     options?: O,
   ) => Promise<FetchResult<{ plans: PaystackPlan[] }, O>>;
 }
@@ -110,7 +113,7 @@ export interface PaystackClientActions extends PaystackActions {
   subscription: {
     upgrade: PaystackActions["initializeTransaction"];
     create: PaystackActions["initializeTransaction"];
-    cancel: <O extends BetterFetchOption | undefined = undefined>(
+    cancel: <O extends PaystackFetchOptions | undefined = undefined>(
       data: {
         subscriptionCode: string;
         emailToken?: string;
@@ -118,7 +121,7 @@ export interface PaystackClientActions extends PaystackActions {
       },
       options?: O,
     ) => Promise<FetchResult<{ status: string }, O>>;
-    restore: <O extends BetterFetchOption | undefined = undefined>(
+    restore: <O extends PaystackFetchOptions | undefined = undefined>(
       data: {
         subscriptionCode: string;
         emailToken?: string;
@@ -170,15 +173,12 @@ type PaystackClientServerPlugin = Pick<
 
 type PaystackClientPluginInstance = Omit<
   BetterAuthClientPlugin,
-  "id" | "$InferServerPlugin" | "getActions"
+  "id" | "version" | "$InferServerPlugin" | "getActions"
 > & {
   id: "paystack";
+  version: typeof PACKAGE_VERSION;
   $InferServerPlugin: PaystackClientServerPlugin;
-  getActions: (
-    $fetch: Parameters<NonNullable<BetterAuthClientPlugin["getActions"]>>[0],
-    $store: unknown,
-    options: unknown,
-  ) => PaystackClientActions;
+  getActions: ($fetch: AuthFetch, $store: unknown, options: unknown) => PaystackClientActions;
 };
 
 /**
@@ -210,59 +210,59 @@ export const paystackClient = <
 
       const actions = {
         transaction: {
-          initialize: (data: unknown, options?: BetterFetchOption) =>
+          initialize: (data: unknown, options?: PaystackFetchOptions) =>
             fetch("/paystack/initialize-transaction", { method: "POST", body: data, ...options }),
-          verify: (data: unknown, options?: BetterFetchOption) =>
+          verify: (data: unknown, options?: PaystackFetchOptions) =>
             fetch("/paystack/verify-transaction", { method: "POST", body: data, ...options }),
-          list: (data?: { query?: Record<string, unknown> }, options?: BetterFetchOption) =>
+          list: (data?: { query?: Record<string, unknown> }, options?: PaystackFetchOptions) =>
             fetch("/paystack/list-transactions", { method: "GET", query: data?.query, ...options }),
         },
         subscription: {
-          upgrade: (data: unknown, options?: BetterFetchOption) =>
+          upgrade: (data: unknown, options?: PaystackFetchOptions) =>
             fetch("/paystack/initialize-transaction", { method: "POST", body: data, ...options }),
-          create: (data: unknown, options?: BetterFetchOption) =>
+          create: (data: unknown, options?: PaystackFetchOptions) =>
             fetch("/paystack/initialize-transaction", { method: "POST", body: data, ...options }),
-          cancel: (data: unknown, options?: BetterFetchOption) =>
+          cancel: (data: unknown, options?: PaystackFetchOptions) =>
             fetch("/paystack/disable-subscription", { method: "POST", body: data, ...options }),
-          restore: (data: unknown, options?: BetterFetchOption) =>
+          restore: (data: unknown, options?: PaystackFetchOptions) =>
             fetch("/paystack/enable-subscription", { method: "POST", body: data, ...options }),
-          list: (data?: { query?: Record<string, unknown> }, options?: BetterFetchOption) =>
+          list: (data?: { query?: Record<string, unknown> }, options?: PaystackFetchOptions) =>
             fetch("/paystack/list-subscriptions", {
               method: "GET",
               query: data?.query,
               ...options,
             }),
-          billingPortal: (data: unknown, options?: BetterFetchOption) =>
+          billingPortal: (data: unknown, options?: PaystackFetchOptions) =>
             fetch("/paystack/subscription-manage-link", { method: "GET", query: data, ...options }),
-          manageLink: (data: unknown, options?: BetterFetchOption) =>
+          manageLink: (data: unknown, options?: PaystackFetchOptions) =>
             fetch("/paystack/subscription-manage-link", { method: "GET", query: data, ...options }),
-          disable: function (data: unknown, options?: BetterFetchOption) {
+          disable: function (data: unknown, options?: PaystackFetchOptions) {
             return this.cancel(data, options);
           },
-          enable: function (data: unknown, options?: BetterFetchOption) {
+          enable: function (data: unknown, options?: PaystackFetchOptions) {
             return this.restore(data, options);
           },
         },
-        initializeTransaction: (data: unknown, options?: BetterFetchOption) =>
+        initializeTransaction: (data: unknown, options?: PaystackFetchOptions) =>
           fetch("/paystack/initialize-transaction", { method: "POST", body: data, ...options }),
-        verifyTransaction: (data: unknown, options?: BetterFetchOption) =>
+        verifyTransaction: (data: unknown, options?: PaystackFetchOptions) =>
           fetch("/paystack/verify-transaction", { method: "POST", body: data, ...options }),
         listTransactions: (
           data?: { query?: Record<string, unknown> },
-          options?: BetterFetchOption,
+          options?: PaystackFetchOptions,
         ) =>
           fetch("/paystack/list-transactions", { method: "GET", query: data?.query, ...options }),
         listSubscriptions: (
           data?: { query?: Record<string, unknown> },
-          options?: BetterFetchOption,
+          options?: PaystackFetchOptions,
         ) =>
           fetch("/paystack/list-subscriptions", { method: "GET", query: data?.query, ...options }),
-        getSubscriptionManageLink: (data: unknown, options?: BetterFetchOption) =>
+        getSubscriptionManageLink: (data: unknown, options?: PaystackFetchOptions) =>
           fetch("/paystack/subscription-manage-link", { method: "GET", query: data, ...options }),
         config: () => fetch("/paystack/config", { method: "GET" }),
-        listProducts: (options?: BetterFetchOption) =>
+        listProducts: (options?: PaystackFetchOptions) =>
           fetch("/paystack/list-products", { method: "GET", ...options }),
-        listPlans: (options?: BetterFetchOption) =>
+        listPlans: (options?: PaystackFetchOptions) =>
           fetch("/paystack/list-plans", { method: "GET", ...options }),
         paystack: {} as unknown,
       } as unknown as PaystackClientActions;
@@ -271,7 +271,7 @@ export const paystackClient = <
 
       return actions;
     },
-  } satisfies BetterAuthClientPlugin;
+  };
 };
 
 export const paystack: typeof paystackClient = paystackClient;

@@ -1,7 +1,5 @@
 /* oxlint-disable @typescript-eslint/strict-boolean-expressions */
 
-import { betterAuth } from "better-auth";
-import { memoryAdapter } from "better-auth/adapters/memory";
 import { createAuthClient } from "better-auth/client";
 import { setCookieToHeader } from "better-auth/cookies";
 import { bearer } from "better-auth/plugins";
@@ -9,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { paystackClient } from "../src/client.ts";
 import { paystack } from "../src/index.ts";
+import { createMemoryAuth } from "./helpers/memory-auth.ts";
 import { expectCheckoutResult } from "./helpers/paystack-results.ts";
 
 describe("examples/nextjs integration - paystack flow", () => {
@@ -17,15 +16,6 @@ describe("examples/nextjs integration - paystack flow", () => {
   });
 
   it("should initialize and verify a transaction via the example auth instance", async () => {
-    const data = {
-      user: [],
-      session: [],
-      verification: [],
-      account: [],
-      paystackSubscription: [],
-    };
-    const memory = memoryAdapter(data);
-
     const paystackSdk = {
       transaction: {
         initialize: vi.fn().mockResolvedValue({
@@ -46,16 +36,18 @@ describe("examples/nextjs integration - paystack flow", () => {
             data: {
               status: "success",
               reference: "ref_123",
+              amount: 5000,
+              currency: "NGN",
+              channel: "card",
             },
           },
         }),
       },
     } as any;
 
-    const auth = betterAuth({
+    const auth = createMemoryAuth({
       baseURL: "http://localhost:3000",
       trustedOrigins: ["http://localhost:3000"],
-      database: memory,
       emailAndPassword: { enabled: true },
       plugins: [
         paystack<any>({
@@ -111,7 +103,7 @@ describe("examples/nextjs integration - paystack flow", () => {
     expect(reference).toBe("ref_123");
 
     const verify = await authClient.paystack.verifyTransaction({ reference });
-    if (verify.error) throw new Error("Verification failed");
+    if (verify.error) throw new Error(verify.error.message ?? "Verification failed");
     expect(verify.data.status).toBe("success");
 
     const subscriptions = await ctx.adapter.findMany({ model: "paystackSubscription" });
