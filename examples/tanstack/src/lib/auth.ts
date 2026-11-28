@@ -1,5 +1,4 @@
 import { createPaystack } from "@alexasomba/paystack-node";
-import { dash } from "@better-auth/infra";
 import { betterAuth } from "better-auth";
 import {
   paystack,
@@ -217,7 +216,6 @@ const authOptions = {
           }),
         ]
       : []),
-    dash(),
     tanstackStartCookies(), // make sure this is the last plugin in the array
   ],
 };
