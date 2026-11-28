@@ -10,7 +10,7 @@ Acepta pagos únicos y gestiona suscripciones de usuarios u organizaciones con P
 pnpm add better-auth better-auth-paystack @alexasomba/paystack-node
 ```
 
-Requiere Node.js 22+, Better Auth `>=1.4.22 <2` y `@alexasomba/paystack-node` `^1.12.0`.
+Requiere Node.js 22+, Better Auth `>=1.4.22 <2` y `@alexasomba/paystack-node` `^1.12.1`.
 
 ## Configurar Better Auth
 

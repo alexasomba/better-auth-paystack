@@ -10,7 +10,7 @@ Acceptez des paiements ponctuels et gérez les abonnements d’utilisateurs ou d
 pnpm add better-auth better-auth-paystack @alexasomba/paystack-node
 ```
 
-Utilisez Node.js 22+, Better Auth `>=1.4.22 <2` et `@alexasomba/paystack-node` `^1.12.0`.
+Utilisez Node.js 22+, Better Auth `>=1.4.22 <2` et `@alexasomba/paystack-node` `^1.12.1`.
 
 ## Configurer Better Auth
 

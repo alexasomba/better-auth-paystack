@@ -12,7 +12,7 @@ metadata:
 
 # Set up Better Auth Paystack
 
-1. Install `better-auth-paystack`, `better-auth` and `@alexasomba/paystack-node`. Use Node.js 22+, Better Auth `>=1.4.22 <2`, and the Paystack SDK `^1.12.0`.
+1. Install `better-auth-paystack`, `better-auth` and `@alexasomba/paystack-node`. Use Node.js 22+, Better Auth `>=1.4.22 <2`, and the Paystack SDK `^1.12.1`.
 2. On the server, create the SDK with `createPaystack({ secretKey })` and pass it as `paystackClient` to `paystack({ secretKey, paystackClient, ... })`. Load the key from `PAYSTACK_SECRET_KEY`. Use a persistent Better Auth adapter and mount the normal auth handler.
 3. Generate and apply the schema for the configured adapter. If an older installation used the scoped package or legacy billing tables, use the [schema migration skill](../paystack-schema-migrations/SKILL.md).
 4. Add `paystackClient()` from `better-auth-paystack/client` to your Better Auth browser client. Enable recurring billing on the server with `subscription.enabled` and `subscription.plans`.
