@@ -31,9 +31,13 @@ A complete example demonstrating the `better-auth-paystack` plugin with TanStack
 
 ### 1. Install dependencies
 
+<!-- workspace-only:start -->
+
+In the plugin repository, run `vp pack` from its root before starting this demo.
+<!-- workspace-only:end -->
+
 ```bash
 pnpm install
-vp -C ../.. pack
 ```
 
 ### 2. Configure environment

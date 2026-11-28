@@ -145,3 +145,37 @@ jobs:
       - name: Publish to npmjs with trusted publishing
         if: ${{ env.release_tag != '' && steps.npmjs.outputs.exists != 'true' }}
         run: npm publish "${{ steps.pack.outputs.tarball }}" --access public --provenance --tag latest
+
+      - name: Attach standalone starters
+        if: ${{ env.release_tag != '' && hashFiles('scripts/export-starter.mjs') != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_NAME: ${{ steps.pack.outputs.package_name }}
+          RELEASE_TAG: ${{ env.release_tag }}
+          RELEASE_VERSION: ${{ env.release_version }}
+        run: |
+          set -euo pipefail
+          output="$(mktemp -d "$RUNNER_TEMP/starters.XXXXXX")"
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' > "$output/existing-assets"
+          for attempt in {1..12}; do
+            if npm view "$PACKAGE_NAME@$RELEASE_VERSION" version --registry https://registry.npmjs.org > /dev/null 2>&1; then
+              break
+            fi
+            if [[ "$attempt" == 12 ]]; then
+              echo "::error ::$PACKAGE_NAME@$RELEASE_VERSION is unavailable on npm."
+              exit 1
+            fi
+            sleep 10
+          done
+          for demo in tanstack nextjs hono; do
+            archive="$demo-starter.tar.gz"
+            if grep -Fxq "$archive" "$output/existing-assets"; then
+              continue
+            fi
+            folder="$demo-starter"
+            pnpm starter:export "$demo" "$output/$folder"
+            pnpm --dir "$output/$folder" install --lockfile-only --strict-peer-dependencies
+            tar -czf "$output/$archive" -C "$output" "$folder"
+            gh release upload "$RELEASE_TAG" "$output/$archive" --repo "$GITHUB_REPOSITORY"
+          done

@@ -90,6 +90,10 @@ jobs:
       - name: TanStack example Wrangler dry-run
         run: vp -C examples/tanstack run wrangler:dry-run
 
+      - name: Verify standalone starters with the packed plugin
+        if: matrix.node == '22.23.5'
+        run: pnpm starter:check
+
   validate:
     name: Validate
     runs-on: ubuntu-latest

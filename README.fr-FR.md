@@ -73,6 +73,19 @@ Enregistrez `https://your-domain.example/api/auth/paystack/webhook` dans Paystac
 - Activez le plugin d’organisation et `organization.enabled` pour facturer une organisation. Par défaut, les propriétaires et les administrateurs peuvent gérer la facturation. [Facturation des organisations](skills/paystack-organization-billing/SKILL.md)
 - Configurez le catalogue, les essais et les limites côté serveur. [Catalogue et limites](skills/paystack-catalog-limits/SKILL.md) · [API cliente](skills/paystack-client-api/SKILL.md) · [Webhooks](skills/paystack-webhooks-events/SKILL.md)
 
+## Starters autonomes
+
+Téléchargez le starter TanStack autonome dans la prochaine version. L’archive contient le fichier de verrouillage et un modèle d’environnement. Extrayez-la, configurez l’environnement, puis exécutez `pnpm install --frozen-lockfile` et `pnpm dev`. [GitHub Releases](https://github.com/alexasomba/better-auth-paystack/releases)
+
+Depuis le dépôt, exportez la démo avec le paquet publié ou une archive locale créée via `vp pack` puis `pnpm pack`.
+
+```sh
+pnpm starter:export tanstack /tmp/paystack-starter
+pnpm starter:export tanstack /tmp/paystack-local --tarball /path/to/better-auth-paystack.tgz
+```
+
+Paystack fournit également des archives Next.js et Hono. Utilisez `nextjs` ou `hono` comme nom de démo pour les exporter.
+
 ## Démo et compétences pour agents
 
 La [démo TanStack Start](examples/tanstack/README.md) présente la configuration, les écrans de facturation et les commandes de test.

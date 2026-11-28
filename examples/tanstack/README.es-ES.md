@@ -31,9 +31,13 @@ Un ejemplo completo que demuestra el complemento `better-auth-paystack` con TanS
 
 ### 1. Instalar dependencias
 
+<!-- workspace-only:start -->
+
+Si usas el repositorio del plugin, ejecuta `vp pack` desde la raíz antes de iniciar esta demo.
+<!-- workspace-only:end -->
+
 ```bash
 pnpm install
-vp -C ../.. pack
 ```
 
 ### 2. Configurar el entorno

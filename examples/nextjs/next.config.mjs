@@ -1,4 +1,5 @@
-import path from "node:path";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 /**
  * Enable calling `getCloudflareContext()` in `next dev`.
@@ -10,9 +11,12 @@ OpenNextCloudflare.initOpenNextCloudflareForDev?.();
 
 /** @type {import("next").NextConfig} */
 const nextConfig = {
-  // In a pnpm workspace, dependencies may live above this app folder.
-  // This also silences Next.js' inferred workspace root warning.
-  outputFileTracingRoot: path.resolve(process.cwd(), "../.."),
+  // OpenNext expects the standalone bundle to use the project's lockfile root.
+  outputFileTracingRoot: fileURLToPath(
+    existsSync(new URL("./pnpm-lock.yaml", import.meta.url))
+      ? new URL("./", import.meta.url)
+      : new URL("../../", import.meta.url),
+  ),
   // The example runs `vp run typecheck` separately; Next's checker over the
   // generated route types can exceed the recursion limit with Better Auth's
   // deeply inferred client types.

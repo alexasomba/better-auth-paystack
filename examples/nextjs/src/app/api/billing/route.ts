@@ -44,7 +44,7 @@ async function requireContext(request: Request) {
     throw new Error("You must be signed in to run this billing operation.");
   }
 
-  const ctx = { context: auth.$context } as unknown as GenericEndpointContext;
+  const ctx = { context: await auth.$context } as unknown as GenericEndpointContext;
   return { ctx, session };
 }
 

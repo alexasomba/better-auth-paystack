@@ -6,20 +6,16 @@ Este ejemplo conecta Better Auth y `better-auth-paystack` a un Hono Cloudflare W
 
 ## Configuración
 
-1. Instale las dependencias y cree la biblioteca desde la raíz del repositorio:
+<!-- workspace-only:start -->
 
-```txt
-vp install
-vp pack
+Instala y compila el plugin desde la raíz si usas el ejemplo del repositorio. Run `vp pack` at the root.
+<!-- workspace-only:end -->
+
+```sh
+pnpm install
 ```
 
-2. Instale departamentos de ejemplo:
-
-```txt
-vp -C examples/hono install
-```
-
-3. Configure el entorno local:
+Configure el entorno local:
 
 - Copiar `.dev.vars.example` a `.dev.vars`
 - Complete `BETTER_AUTH_SECRET` y `PAYSTACK_SECRET_KEY`
@@ -29,21 +25,21 @@ Nota: La verificación del webhook de Paystack utiliza la misma clave secreta de
 ## Ejecutar
 
 ```txt
-vp -C examples/hono dev
+pnpm dev
 ```
 
 Better Auth está montado en `http://localhost:8787/api/auth/*`. El ejemplo también expone:
 
 - `/api/billing` para verificación de devolución de llamada, sincronización de catálogo y operaciones de renovación confiables
-- `/api/health` y `/openapi.json` para comprobaciones de servicio y descubrimiento de API
+- `/health` y `/openapi.json` para comprobaciones de servicio y descubrimiento de API
 - `/.well-known/api-catalog` y `/mcp` para descubrimiento de cara al agente
 
 Ejecute las comprobaciones de ejemplo con:
 
 ```txt
-vp -C examples/hono typecheck
-vp -C examples/hono test
-vp -C examples/hono build
+pnpm typecheck
+pnpm test
+pnpm build
 ```
 
 ## Notas

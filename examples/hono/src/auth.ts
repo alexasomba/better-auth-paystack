@@ -5,7 +5,6 @@ import {
   type PaystackPlan,
   type PaystackProduct,
 } from "better-auth-paystack";
-import { memoryAdapter } from "better-auth/adapters/memory";
 import { anonymous, admin, organization } from "better-auth/plugins";
 
 import { createPaystackRestClient, type PaystackRestClient } from "./paystack-rest";
@@ -35,8 +34,6 @@ const data: Record<string, unknown[]> = {
   member: [],
   invitation: [],
 };
-
-const memory = memoryAdapter(data);
 
 const subscriptionPlans: PaystackPlan[] = [
   {
@@ -139,7 +136,7 @@ export function createPaystackOptions(env: Bindings): PaystackOptions<PaystackRe
   };
 }
 
-export function createAuth(req: Request, env: Bindings) {
+export async function createAuth(req: Request, env: Bindings) {
   const baseURL = env.BETTER_AUTH_URL ?? env.BETTER_AUTH_BASE_URL ?? new URL(req.url).origin;
   const secret = env.BETTER_AUTH_SECRET ?? env.PAYSTACK_SECRET_KEY;
 
@@ -147,10 +144,12 @@ export function createAuth(req: Request, env: Bindings) {
     throw new Error("Missing BETTER_AUTH_SECRET. Set it in .dev.vars to run the example.");
   }
 
+  // Wrangler bundles the same adapter as a lazy import inside Better Auth.
+  const { memoryAdapter } = await import("better-auth/adapters/memory");
   return betterAuth({
     baseURL,
     secret,
-    database: memory,
+    database: memoryAdapter(data),
     emailAndPassword: { enabled: true },
     plugins: [anonymous(), organization(), admin(), paystack(createPaystackOptions(env))],
   });

@@ -76,7 +76,9 @@
     "lint:package": "publint run --strict",
     "lint:types": "node scripts/lint-types-packed.mjs",
     "typecheck:nextjs": "vp -C examples/nextjs run typecheck",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "starter:export": "node scripts/export-starter.mjs",
+    "starter:check": "node scripts/check-starters.mjs"
   },
   "dependencies": {
     "@alexasomba/paystack-node": "catalog:",

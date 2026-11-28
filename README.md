@@ -73,6 +73,19 @@ Register `https://your-domain.example/api/auth/paystack/webhook` in Paystack for
 - Enable the Better Auth organization plugin and Paystack's `organization.enabled` to bill an organization. Billing actions default to owner and admin roles. [Organization billing](skills/paystack-organization-billing/SKILL.md)
 - Configure catalog items, trials, and limits on the server. [Catalog and limits](skills/paystack-catalog-limits/SKILL.md) · [Client API](skills/paystack-client-api/SKILL.md) · [Webhooks](skills/paystack-webhooks-events/SKILL.md)
 
+## Standalone starters
+
+Download the standalone TanStack starter from the next release. The archive includes the lockfile and environment template. Extract it, configure the sample environment file, then run `pnpm install --frozen-lockfile` and `pnpm dev`. [GitHub Releases](https://github.com/alexasomba/better-auth-paystack/releases)
+
+From a repository checkout, export a starter with the released package or with a local tarball built by `vp pack` followed by `pnpm pack`.
+
+```sh
+pnpm starter:export tanstack /tmp/paystack-starter
+pnpm starter:export tanstack /tmp/paystack-local --tarball /path/to/better-auth-paystack.tgz
+```
+
+Paystack also publishes Next.js and Hono starter archives. Use `nextjs` or `hono` as the demo name to export either one.
+
 ## Demo and agent skills
 
 The [TanStack Start demo](examples/tanstack/README.md) includes setup instructions, billing screens, and test commands.
