@@ -339,6 +339,8 @@ export interface PaystackOptions<TPaystackClient extends PaystackClientLike = Pa
    * Webhook configuration
    */
   webhook?: {
+    /** Paystack webhook signing secrets keyed by the provider key ID. */
+    signingKeys?: Readonly<Record<string, string>>;
     /**
      * @deprecated Paystack signs webhooks with `secretKey`; this option is ignored.
      */

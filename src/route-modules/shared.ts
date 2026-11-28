@@ -24,24 +24,3 @@ export function getAllowedSubscriptionChannels(
   const channels = options.subscription?.allowedPaymentChannels;
   return Array.isArray(channels) && channels.length > 0 ? channels : undefined;
 }
-
-export async function hmacSha512Hex(secret: string, message: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const keyData = encoder.encode(secret);
-  const msgData = encoder.encode(message);
-
-  const crypto = globalThis.crypto;
-  if (crypto !== undefined && crypto !== null && "subtle" in crypto) {
-    const subtle = crypto.subtle;
-    const key = await subtle.importKey("raw", keyData, { name: "HMAC", hash: "SHA-512" }, false, [
-      "sign",
-    ]);
-    const signature = await subtle.sign("HMAC", key, msgData);
-    return Array.from(new Uint8Array(signature))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
-  }
-
-  const { createHmac } = await import("node:crypto");
-  return createHmac("sha512", secret).update(message).digest("hex");
-}
