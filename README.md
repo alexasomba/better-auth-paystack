@@ -120,6 +120,8 @@ The [TanStack Start demo](examples/tanstack/README.md) includes setup instructio
 - [Set up organization billing and team subscriptions](skills/paystack-organization-billing/SKILL.md)
 - [Generate or migrate the Paystack database schema](skills/paystack-schema-migrations/SKILL.md)
 - [Integrate Paystack in TanStack Start](skills/paystack-tanstack-start/SKILL.md)
+- [Integrate Paystack in Next.js App Router](skills/paystack-nextjs/SKILL.md)
+- [Integrate Paystack in Hono and Cloudflare Workers](skills/paystack-hono/SKILL.md)
 - [Test Paystack payments and webhooks](skills/paystack-testing-fixtures/SKILL.md)
 - [Verify webhook signatures and reconcile payments](skills/paystack-webhooks-events/SKILL.md)
 
