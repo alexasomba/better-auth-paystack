@@ -5,7 +5,7 @@ description: >-
 license: MIT
 metadata:
   library: better-auth-paystack
-  library_version: "4.0.1" # x-release-please-version
+  library_version: "4.0.2" # x-release-please-version
   purpose: >-
     Test better-auth-paystack changes. Use for choosing focused vp test commands, Better Auth test clients, in-memory adapters, mocked Paystack SDK responses, webhook signatures, TanStack example tests, integration tests, type-safety tests, and verification before landing changes.
 ---

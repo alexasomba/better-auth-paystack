@@ -100,6 +100,8 @@ Paystack fournit également des archives Next.js et Hono. Utilisez `nextjs` ou `
 
 ## Démo et compétences pour agents
 
+Consultez les guides d’intégration pour les agents en anglais de [Next.js App Router](skills/paystack-nextjs/SKILL.md) et de [Hono sur Cloudflare Workers](skills/paystack-hono/SKILL.md).
+
 La [démo TanStack Start](examples/tanstack/README.md) présente la configuration, les écrans de facturation et les commandes de test.
 
 Le paquet npm inclut des [compétences pour agents](skills). Avec pnpm 12.11 ou une version ultérieure, exécutez `pnpm approve` après l’installation et approuvez les compétences proposées. TanStack Intent peut répertorier et charger les mêmes fichiers.
