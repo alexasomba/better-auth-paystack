@@ -67,13 +67,53 @@ if (data?.kind === "checkout") {
 
 On return, call `authClient.transaction.verify({ reference })` with the Paystack reference. Grant the purchase server-side after confirming the successful payment matches the stored order, amount, currency, and owner. Make fulfillment idempotent by reference.
 
-Register `https://your-domain.example/api/auth/paystack/webhook` in Paystack for the default Better Auth base path. Configure `webhook.signingKeys` before enabling timestamped Paystack signatures. Legacy deliveries containing only `x-paystack-signature` use `PAYSTACK_SECRET_KEY`.
+For variable-price purchases such as invoices, calculate the expected amount from a server-owned order. If you pass an ad-hoc `amount` to checkout, reconcile the payment with that order before fulfilling it. Checkout amounts use currency minor units, so `200_000` kobo is ₦2,000.
 
 ## Subscriptions and organization billing
 
-- Enable `subscription.enabled` and configure `subscription.plans`. Use a Paystack `planCode` for provider-managed billing. For local billing, omit `planCode` and configure amount, currency, and interval. [Billing flows](skills/paystack-billing-flows/SKILL.md) · [Local renewals](skills/paystack-local-subscriptions/SKILL.md)
-- Enable the Better Auth organization plugin and Paystack's `organization.enabled` to bill an organization. Billing actions default to owner and admin roles. [Organization billing](skills/paystack-organization-billing/SKILL.md)
-- Configure catalog items, trials, and limits on the server. [Catalog and limits](skills/paystack-catalog-limits/SKILL.md) · [Client API](skills/paystack-client-api/SKILL.md) · [Webhooks](skills/paystack-webhooks-events/SKILL.md)
+Pass this server-side configuration as the `subscription` option to `paystack()`.
+
+```ts
+const subscription = {
+  enabled: true,
+  plans: [
+    { name: "pro", planCode: "PLN_your_paystack_plan" },
+    { name: "starter", amount: 500_000, currency: "NGN", interval: "monthly" },
+  ],
+};
+```
+
+Paystack manages recurring charges for `pro` using the linked plan. For `starter`, schedule `chargeSubscriptionRenewal` in your server jobs and pass the local subscription ID. Local renewals require a reusable payment authorization. Set `subscription.allowedPaymentChannels` to `["card"]` to limit subscription checkout to cards. [Paystack subscriptions](https://paystack.com/docs/payments/subscriptions/) · [Local renewal jobs](skills/paystack-local-subscriptions/SKILL.md)
+
+Start checkout with the configured plan name.
+
+```ts
+const { data, error } = await authClient.subscription.create({
+  plan: "starter",
+  callbackURL: new URL("/billing/return", window.location.origin).href,
+});
+
+if (error) {
+  throw new Error(error.message ?? "Could not start subscription checkout");
+}
+if (data?.kind === "checkout") {
+  window.location.assign(data.url);
+}
+```
+
+- For plan changes, call `subscription.upgrade({ plan, scheduleAtPeriodEnd: true })` to defer the change, or use `prorateAndCharge: true` for an immediate prorated change on an eligible local subscription. Handle `scheduled`, `prorated`, and `checkout` results. A `checkout` result still requires payment verification after the redirect.
+- To cancel at the end of the current billing period, call `subscription.cancel({ subscriptionCode, atPeriodEnd: true })`.
+- For team billing, register Better Auth's organization plugin, enable Paystack's `organization.enabled`, and pass the organization ID as `referenceId` when starting or changing the subscription. Owners and admins can manage billing by default. Configure `organization.billingRoles` for custom billing roles. [Organization billing](skills/paystack-organization-billing/SKILL.md)
+
+See the guides for [products, trials, seat pricing, and limits](skills/paystack-catalog-limits/SKILL.md) and the [client API](skills/paystack-client-api/SKILL.md).
+
+## Webhooks and payment recovery
+
+Register `https://your-domain.example/api/auth/paystack/webhook` in Paystack for the default Better Auth base path. For timestamped `paystack-signature` deliveries, set `webhook.signingKeys` to a map of Paystack key IDs to their signing secrets. Deliveries containing only the legacy `x-paystack-signature` use `PAYSTACK_SECRET_KEY`. [Paystack webhooks](https://paystack.com/docs/payments/webhooks/) · [Plugin webhook configuration](skills/paystack-webhooks-events/SKILL.md)
+
+- **Signature rejected.** Check that the webhook and keys belong to the same Paystack integration. Pass the original body to the auth handler and preserve its bytes through any proxy.
+- **Checkout or verification denied.** Check the signed-in session and confirm that the callback URL uses the Better Auth server's origin. For organization billing, check the organization ID and the caller's billing permissions.
+- **Customer paid but access is still pending.** Check webhook delivery, then use `reconcilePaystackTransaction` from trusted server code to recover by reference. Make app-level fulfillment and lifecycle callbacks idempotent because payment processing can be retried. [Reconciliation and lifecycle callbacks](skills/paystack-webhooks-events/SKILL.md)
 
 ## Run the TanStack demo with Docker
 
@@ -95,7 +135,7 @@ npm create better-auth-paystack@latest my-worker -- --template hono
 
 Set the environment variables from the generated README, then run `pnpm install --frozen-lockfile` and `pnpm dev`.
 
-Download the standalone TanStack starter from the next release. The archive includes the lockfile and environment template. Extract it, configure the sample environment file, then run `pnpm install --frozen-lockfile` and `pnpm dev`. [GitHub Releases](https://github.com/alexasomba/better-auth-paystack/releases)
+You can also download the TanStack Start, Next.js, and Hono starter archives. Each includes a lockfile and an environment template. Follow the generated README after extracting the archive. [GitHub Releases](https://github.com/alexasomba/better-auth-paystack/releases)
 
 From a repository checkout, export a starter with the released package or with a local tarball built by `vp pack` followed by `pnpm pack`.
 
@@ -104,11 +144,11 @@ pnpm starter:export tanstack /tmp/paystack-starter
 pnpm starter:export tanstack /tmp/paystack-local --tarball /path/to/better-auth-paystack.tgz
 ```
 
-Paystack also publishes Next.js and Hono starter archives. Use `nextjs` or `hono` as the demo name to export either one.
+Use `nextjs` or `hono` as the demo name to export either of those starters.
 
 ## Demos and agent guides
 
-The [TanStack Start demo](examples/tanstack/README.md) includes setup instructions, billing screens, and test commands.
+Each demo includes framework-specific setup instructions. [TanStack Start](examples/tanstack/README.md) · [Next.js](examples/nextjs/README.md) · [Hono](examples/hono/README.md)
 
 ### Paystack integration skills
 

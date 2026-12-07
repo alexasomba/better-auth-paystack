@@ -65,13 +65,15 @@ if (data?.kind === "checkout") {
 
 Al volver, llama a `authClient.transaction.verify({ reference })`. Entrega la compra desde el servidor cuando el pago confirmado coincida con el pedido, el importe, la moneda y el titular. Usa la referencia como clave de idempotencia.
 
-Registra `https://your-domain.example/api/auth/paystack/webhook` en Paystack para la ruta base predeterminada. El plugin verifica `x-paystack-signature` con `PAYSTACK_SECRET_KEY`.
+Registra `https://your-domain.example/api/auth/paystack/webhook` en Paystack para la ruta base predeterminada. Usa `webhook.signingKeys` para asociar los identificadores de clave con sus secretos de firma para `paystack-signature`. Las entregas que solo incluyen la firma heredada `x-paystack-signature` se verifican con `PAYSTACK_SECRET_KEY`. [Configuración y recuperación de pagos (en inglés)](README.md#webhooks-and-payment-recovery)
 
 ## Suscripciones y facturación de organizaciones
 
 - Activa `subscription.enabled` y configura `subscription.plans`. Usa `planCode` para planes gestionados por Paystack. Para planes locales, configura importe, moneda e intervalo y omite `planCode`. [Flujos de facturación](skills/paystack-billing-flows/SKILL.md) · [Renovaciones locales](skills/paystack-local-subscriptions/SKILL.md)
 - Activa los plugins de organización y `organization.enabled` para facturar a una organización. La gestión está limitada por defecto a propietarios y administradores. [Facturación de organizaciones](skills/paystack-organization-billing/SKILL.md)
 - Configura el catálogo, los períodos de prueba y los límites en el servidor. [Catálogo y límites](skills/paystack-catalog-limits/SKILL.md) · [API del cliente](skills/paystack-client-api/SKILL.md) · [Webhooks](skills/paystack-webhooks-events/SKILL.md)
+
+Consulta los [ejemplos de configuración y cambios de plan (en inglés)](README.md#subscriptions-and-organization-billing).
 
 ## Proyectos independientes
 
@@ -85,7 +87,7 @@ npm create better-auth-paystack@latest my-worker -- --template hono
 
 Configura el entorno según el README generado y ejecuta `pnpm install --frozen-lockfile` y `pnpm dev`.
 
-Descarga el proyecto independiente de TanStack en la próxima versión. El archivo incluye el lockfile y una plantilla de entorno. Extráelo, configura el entorno y ejecuta `pnpm install --frozen-lockfile` y `pnpm dev`. [GitHub Releases](https://github.com/alexasomba/better-auth-paystack/releases)
+También puedes descargar los proyectos de TanStack Start, Next.js y Hono. Cada archivo incluye el lockfile y una plantilla de entorno. Tras extraerlo, sigue las instrucciones del README. [GitHub Releases](https://github.com/alexasomba/better-auth-paystack/releases)
 
 Desde el repositorio, exporta la demo con el paquete publicado o con un tarball local generado mediante `vp pack` y `pnpm pack`.
 
